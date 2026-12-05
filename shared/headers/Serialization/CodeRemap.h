@@ -3,7 +3,7 @@
 #include <vector>
 
 #include "CodeUsings.h"
-#include "Input/InputEvent.h"
+#include "Event/InputEvent.h"
 #include "Serialization/CommandType.h"
 
 struct CodeRemap

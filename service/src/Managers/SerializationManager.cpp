@@ -93,10 +93,6 @@ void SerializationManager::SerializeCodeRemap(CodeRemap codeRemap, std::ofstream
     {
         SerializeEmitInputEventCommand(codeRemap.inputEvents, file);
     }
-    else if (codeRemap.commandType == CommandType::SWITCH_TO_SUB_PROFILE)
-    {
-        SerializeSwitchToSubProfileCommand(codeRemap.subProfileIndex, file);
-    }
 }
 
 void SerializationManager::SerializeEmitInputEventCommand(std::vector<InputEvent> inputEvents, std::ofstream& file)
@@ -116,9 +112,9 @@ void SerializationManager::SerializeSwitchToSubProfileCommand(uint8_t subProfile
 
 void SerializationManager::SerializeInputEvent(InputEvent inputEvent, std::ofstream& file)
 {
-    SerializePrimitiveType<unsigned short>(inputEvent.GetType(), file);
-    SerializePrimitiveType<Code>(inputEvent.GetCode(), file);
-    SerializePrimitiveType<int>(inputEvent.GetValue(), file);
+    SerializePrimitiveType<unsigned short>(inputEvent.type, file);
+    SerializePrimitiveType<Code>(inputEvent.code, file);
+    SerializePrimitiveType<int>(inputEvent.value, file);
 }
 
 void SerializationManager::SerializeString(const std::string& string, std::ofstream& file)
@@ -223,10 +219,6 @@ CodeRemap SerializationManager::DeserializeCodeRemap(std::ifstream& file)
     {
         codeRemap.inputEvents = DeserializeEmitInputEventCommand(file);
     }
-    else if (codeRemap.commandType == CommandType::SWITCH_TO_SUB_PROFILE)
-    {
-        codeRemap.subProfileIndex = DeserializeSwitchToSubProfileCommand(file);
-    }
 
     return codeRemap;
 }
@@ -254,7 +246,7 @@ uint8_t SerializationManager::DeserializeSwitchToSubProfileCommand(std::ifstream
 
 InputEvent SerializationManager::DeserializeInputEvent(std::ifstream& file)
 {
-    return {DeserializePrimitiveType<unsigned short>(file),
+    return {DeserializePrimitiveType<uint8_t>(file),
         DeserializePrimitiveType<Code>(file),
         DeserializePrimitiveType<int>(file)};
 }

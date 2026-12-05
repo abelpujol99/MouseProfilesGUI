@@ -103,13 +103,16 @@ void ObserverSingleValue<T>::Unsubscribe(const std::weak_ptr<TEventHandler>& wea
 	{
 		TEventListConstIterator itEnd {_events.cend()};
 
-		for (TEventListIterator it {_events.begin()}; it != itEnd; ++it)
+		for (TEventListIterator it {_events.begin()}; it != itEnd;)
 		{
 			if (*it != action)
 			{
+				++it;
 				continue;
 			}
-			_events.erase(it);
+
+			it = _events.erase(it);
+
 			return;
 		}
 	}

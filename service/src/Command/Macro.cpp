@@ -5,7 +5,7 @@
 Macro::Macro(std::vector<InputEvent>&& inputEvents) : _inputEvents(std::move(inputEvents))
 {}
 
-void Macro::Execute(DeviceId deviceId) const
+void Macro::Execute(const DeviceId deviceId) const
 {
     for (size_t i {0}; i < _inputEvents.size(); ++i)
     {

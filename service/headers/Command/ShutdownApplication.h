@@ -7,5 +7,5 @@ public:
 
     ~ShutdownApplication() override = default;
 
-    void Execute(DeviceId deviceId) const override;
+    void Execute(const DeviceId deviceId) const override;
 };

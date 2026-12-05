@@ -3,7 +3,7 @@
 #include <iostream>
 #include "Managers/ApplicationManager.h"
 
-void ShutdownApplication::Execute(DeviceId device_id) const
+void ShutdownApplication::Execute(const DeviceId deviceId) const
 {
     std::cout << "Shutdown" << std::endl;
     ApplicationManager::Shutdown();

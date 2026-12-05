@@ -1,3 +1,4 @@
 #pragma once
+#include <cstdint>
 
-using Code = unsigned short;
+using Code = uint16_t;

@@ -28,14 +28,15 @@ void TriggerBus::Unsubscribe(std::weak_ptr<TTrigger>&& weakAction)
     {
         TTriggerVectorConstIterator itEnd {_triggers.cend()};
 
-        for (TTriggerVectorIterator it {_triggers.begin()}; it != itEnd; ++it)
+        for (TTriggerVectorIterator it {_triggers.begin()}; it != itEnd;)
         {
             if (*it != action)
             {
+                ++it;
                 continue;
             }
 
-            _triggers.erase(it);
+            it = _triggers.erase(it);
 
             return;
         }

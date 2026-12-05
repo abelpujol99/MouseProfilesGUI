@@ -1,12 +1,11 @@
 #include "Device/VirtualDevice/WindowsVirtualDevice.h"
 
-bool WindowsVirtualDevice::HasInputRegistered(const InputEvent& inputEvent)
-{
-    return true;
-}
+WindowsVirtualDevice::WindowsVirtualDevice(WindowsVirtualDevice&& other) noexcept
+{}
 
-void WindowsVirtualDevice::ExecuteInput(DeviceId deviceId, const InputEvent& inputEvent)
+WindowsVirtualDevice::~WindowsVirtualDevice()
 {
+    Destroy();
 }
 
 void WindowsVirtualDevice::Emit(const InputEvent& inputEvent)

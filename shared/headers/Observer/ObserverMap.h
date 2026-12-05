@@ -133,14 +133,16 @@ void ObserverMap<TKey, TValue>::Unsubscribe(TKey key, std::weak_ptr<TEvent>&& we
 
 			TEventListConstIterator itValueEnd {itMap->second.cend()};
 
-			for (TEventListIterator itValue {itMap->second.begin()}; itValue != itValueEnd; ++itValue)
+			for (TEventListIterator itValue {itMap->second.begin()}; itValue != itValueEnd;)
 			{
 				if (*itValue != action)
 				{
+					++itValue;
 					continue;
 				}
 
-				_events.at(itMap->first).erase(itValue);
+				itValue = _events.at(itMap->first).erase(itValue);
+
 				return;
 			}
 		}

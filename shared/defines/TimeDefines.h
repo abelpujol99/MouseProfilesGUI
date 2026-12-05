@@ -1,3 +1,5 @@
 #pragma once
 
+#define LISTENER_TIMEOUT_MILLIS 20
 #define THREAD_SLEEP_MILLIS 20
+#define RELATIVE_INPUT_TIMEOUT 50 //TODO Set by user

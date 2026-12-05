@@ -1,6 +1,5 @@
 #include "Managers/DevicesManager.h"
 
-#include <iostream>
 #include <ranges>
 #include <linux/input.h>
 #include <linux/uinput.h>
@@ -8,11 +7,10 @@
 #include "TimeDefines.h"
 #include "Command/Macro.h"
 #include "Command/ShutdownApplication.h"
-#include "Command/SwitchToSubProfile.h"
 #include "Factory/VirtualDeviceFactory.h"
 #include "Device/VirtualDeviceData.h"
-#include "Device/Profile/KeyProfile.h"
-#include "Device/Profile/RelativeProfile.h"
+#include "Event/CodeValueChain.h"
+#include "Input/InputChain/InputChainStateCommands.h"
 
 DevicesManager::~DevicesManager() noexcept
 {
@@ -28,130 +26,164 @@ DevicesManager& DevicesManager::GetInstance()
 
 void DevicesManager::Start()
 {
+    InputEventTrie inputEventTrie;
 
-#define SUB_PROFILES 2
+    std::vector<CodeValue> copyChain;
+    copyChain.emplace_back(BTN_SIDE, 1);
+    copyChain.emplace_back(BTN_RIGHT, 1);
 
-    std::unique_ptr<KeyProfile> keyProfile {std::make_unique<KeyProfile>()};
+    std::vector<InputEvent> copyChainPressInputEvents;
+    copyChainPressInputEvents.emplace_back(EV_KEY, BTN_SIDE, 0);
+    copyChainPressInputEvents.emplace_back(EV_KEY, KEY_LEFTCTRL, 1);
+    copyChainPressInputEvents.emplace_back(EV_KEY, KEY_C, 1);
+    copyChainPressInputEvents.emplace_back(EV_KEY, KEY_C, 0);
+    copyChainPressInputEvents.emplace_back(EV_KEY, KEY_LEFTCTRL, 0);
 
-    std::vector<std::unique_ptr<KeyInputCommands const>> buttonLeftInputCommands;
-    buttonLeftInputCommands.reserve(SUB_PROFILES);
+    std::vector<InputEvent> copyChainHoldInputEvents;
+    copyChainHoldInputEvents.emplace_back(EV_KEY, KEY_LEFTCTRL, 1);
+    copyChainHoldInputEvents.emplace_back(EV_KEY, KEY_C, 1);
+    copyChainHoldInputEvents.emplace_back(EV_KEY, KEY_C, 0);
+    copyChainHoldInputEvents.emplace_back(EV_KEY, KEY_LEFTCTRL, 0);
 
-    std::vector<InputEvent> buttonLeftPressInputEvents;
-    buttonLeftPressInputEvents.emplace_back(EV_KEY, KEY_LEFTCTRL, 1);
-    buttonLeftPressInputEvents.emplace_back(EV_KEY, KEY_V, 1);
-    buttonLeftPressInputEvents.emplace_back(EV_KEY, KEY_V, 0);
-    buttonLeftPressInputEvents.emplace_back(EV_KEY, KEY_LEFTCTRL, 0);
+    std::unique_ptr<InputHandler> copyHandler{std::make_unique<InputHandler>(std::make_unique<InputCommands>(InputChainStateCommands{
+        std::make_unique<Macro>(std::move(copyChainPressInputEvents)),
+        std::make_unique<HoldCommand>(std::make_unique<Macro>(std::move(copyChainHoldInputEvents)), Duration(500), Duration(20)),
+        nullptr
+    }))};
 
-    std::vector<InputEvent> buttonLeftHoldInputEvents;
-    buttonLeftHoldInputEvents.emplace_back(EV_KEY, KEY_LEFTCTRL, 1);
-    buttonLeftHoldInputEvents.emplace_back(EV_KEY, KEY_V, 1);
-    buttonLeftHoldInputEvents.emplace_back(EV_KEY, KEY_V, 0);
-    buttonLeftHoldInputEvents.emplace_back(EV_KEY, KEY_LEFTCTRL, 0);
+    inputEventTrie.AddChain(std::move(copyChain), std::move(copyHandler));
 
-    buttonLeftInputCommands.emplace_back(nullptr);
+    std::vector<CodeValue> pasteChain;
+    pasteChain.emplace_back(BTN_SIDE, 1);
+    pasteChain.emplace_back(BTN_LEFT, 1);
 
-    buttonLeftInputCommands.emplace_back(std::make_unique<KeyInputCommands const>(
-        KeyStateCommands{std::make_unique<Macro>(std::move(buttonLeftPressInputEvents)),
-        std::make_unique<HoldCommand>(std::make_unique<Macro>(std::move(buttonLeftHoldInputEvents)), Duration(500), Duration(20)),
-        nullptr}));
+    std::vector<InputEvent> pasteChainPressInputEvents;
+    pasteChainPressInputEvents.emplace_back(EV_KEY, BTN_SIDE, 0);
+    pasteChainPressInputEvents.emplace_back(EV_KEY, KEY_LEFTCTRL, 1);
+    pasteChainPressInputEvents.emplace_back(EV_KEY, KEY_V, 1);
+    pasteChainPressInputEvents.emplace_back(EV_KEY, KEY_V, 0);
+    pasteChainPressInputEvents.emplace_back(EV_KEY, KEY_LEFTCTRL, 0);
 
-    std::vector<std::unique_ptr<KeyInputCommands const>> buttonRightInputCommands;
-    buttonRightInputCommands.reserve(SUB_PROFILES);
+    std::vector<InputEvent> pasteChainHoldInputEvents;
+    pasteChainHoldInputEvents.emplace_back(EV_KEY, KEY_LEFTCTRL, 1);
+    pasteChainHoldInputEvents.emplace_back(EV_KEY, KEY_V, 1);
+    pasteChainHoldInputEvents.emplace_back(EV_KEY, KEY_V, 0);
+    pasteChainHoldInputEvents.emplace_back(EV_KEY, KEY_LEFTCTRL, 0);
 
-    std::vector<InputEvent> buttonRightPressInputEvents;
-    buttonRightPressInputEvents.emplace_back(EV_KEY, KEY_LEFTCTRL, 1);
-    buttonRightPressInputEvents.emplace_back(EV_KEY, KEY_C, 1);
-    buttonRightPressInputEvents.emplace_back(EV_KEY, KEY_C, 0);
-    buttonRightPressInputEvents.emplace_back(EV_KEY, KEY_LEFTCTRL, 0);
+    std::unique_ptr<InputHandler> pasteHandler{std::make_unique<InputHandler>(std::make_unique<InputCommands>(InputChainStateCommands{
+        std::make_unique<Macro>(std::move(pasteChainPressInputEvents)),
+        std::make_unique<HoldCommand>(std::make_unique<Macro>(std::move(pasteChainHoldInputEvents)), Duration(500), Duration(20)),
+        nullptr
+    }))};
 
-    std::vector<InputEvent> buttonRightHoldInputEvents;
-    buttonRightHoldInputEvents.emplace_back(EV_KEY, KEY_LEFTCTRL, 1);
-    buttonRightHoldInputEvents.emplace_back(EV_KEY, KEY_C, 1);
-    buttonRightHoldInputEvents.emplace_back(EV_KEY, KEY_C, 0);
-    buttonRightHoldInputEvents.emplace_back(EV_KEY, KEY_LEFTCTRL, 0);
+    inputEventTrie.AddChain(std::move(pasteChain), std::move(pasteHandler));
 
-    buttonRightInputCommands.emplace_back(nullptr);
+    std::vector<CodeValue> goBackChain;
+    goBackChain.emplace_back(REL_HWHEEL, -1);
+    goBackChain.emplace_back(REL_HWHEEL_HI_RES, -120);
 
-    buttonRightInputCommands.emplace_back(std::make_unique<KeyInputCommands const>(
-        KeyStateCommands{std::make_unique<Macro>(std::move(buttonRightPressInputEvents)),
-        std::make_unique<HoldCommand>(std::make_unique<Macro>(std::move(buttonRightHoldInputEvents)), Duration(500), Duration(20)),
-        nullptr}));
+    std::vector<InputEvent> goBackChainPressInputEvents;
+    goBackChainPressInputEvents.emplace_back(EV_KEY, KEY_LEFTALT, 1);
+    goBackChainPressInputEvents.emplace_back(EV_KEY, KEY_LEFT, 1);
+    goBackChainPressInputEvents.emplace_back(EV_KEY, KEY_LEFT, 0);
+    goBackChainPressInputEvents.emplace_back(EV_KEY, KEY_LEFTALT, 0);
 
-    std::vector<std::unique_ptr<KeyInputCommands const>> buttonSideInputCommands;
-    buttonSideInputCommands.reserve(SUB_PROFILES);
+    std::vector<InputEvent> goBackChainHoldInputEvents;
+    goBackChainHoldInputEvents.emplace_back(EV_KEY, KEY_LEFTALT, 1);
+    goBackChainHoldInputEvents.emplace_back(EV_KEY, KEY_LEFT, 1);
+    goBackChainHoldInputEvents.emplace_back(EV_KEY, KEY_LEFT, 0);
+    goBackChainHoldInputEvents.emplace_back(EV_KEY, KEY_LEFTALT, 0);
 
-    buttonSideInputCommands.emplace_back(std::make_unique<KeyInputCommands const>(
-        KeyStateCommands{std::make_unique<SwitchToSubProfile>(1),nullptr, nullptr}));
+    std::unique_ptr<InputHandler> goBackHandler{std::make_unique<InputHandler>(std::make_unique<InputCommands>(InputChainStateCommands{
+        std::make_unique<Macro>(std::move(goBackChainPressInputEvents)),
+        std::make_unique<HoldCommand>(std::make_unique<Macro>(std::move(goBackChainHoldInputEvents)), Duration(500), Duration(20)),
+        nullptr
+    }))};
 
-    buttonSideInputCommands.emplace_back(std::make_unique<KeyInputCommands const>(KeyStateCommands{
-        nullptr, nullptr, std::make_unique<SwitchToSubProfile>(0)}));
+    inputEventTrie.AddChain(std::move(goBackChain), std::move(goBackHandler));
 
-    std::vector<std::unique_ptr<KeyInputCommands const>> buttonExtraInputCommands;
-    buttonExtraInputCommands.reserve(SUB_PROFILES);
+    std::vector<CodeValue> goForwardChain;
+    goForwardChain.emplace_back(REL_HWHEEL, 1);
+    goForwardChain.emplace_back(REL_HWHEEL_HI_RES, 120);
 
-    buttonExtraInputCommands.emplace_back(std::make_unique<KeyInputCommands const>(
-        KeyStateCommands{std::make_unique<ShutdownApplication>(), nullptr, nullptr}));
+    std::vector<InputEvent> goForwardChainPressInputEvents;
+    goForwardChainPressInputEvents.emplace_back(EV_KEY, KEY_LEFTALT, 1);
+    goForwardChainPressInputEvents.emplace_back(EV_KEY, KEY_RIGHT, 1);
+    goForwardChainPressInputEvents.emplace_back(EV_KEY, KEY_RIGHT, 0);
+    goForwardChainPressInputEvents.emplace_back(EV_KEY, KEY_LEFTALT, 0);
 
-    buttonExtraInputCommands.emplace_back(nullptr);
+    std::vector<InputEvent> goForwardChainHoldInputEvents;
+    goForwardChainHoldInputEvents.emplace_back(EV_KEY, KEY_LEFTALT, 1);
+    goForwardChainHoldInputEvents.emplace_back(EV_KEY, KEY_RIGHT, 1);
+    goForwardChainHoldInputEvents.emplace_back(EV_KEY, KEY_RIGHT, 0);
+    goForwardChainHoldInputEvents.emplace_back(EV_KEY, KEY_LEFTALT, 0);
 
-    keyProfile->inputs.try_emplace(BTN_LEFT, std::move(buttonLeftInputCommands));
-    keyProfile->inputs.try_emplace(BTN_RIGHT, std::move(buttonRightInputCommands));
-    keyProfile->inputs.try_emplace(BTN_SIDE, std::move(buttonSideInputCommands));
-    keyProfile->inputs.try_emplace(BTN_EXTRA, std::move(buttonExtraInputCommands));
+    std::unique_ptr<InputHandler> goForwardHandler{std::make_unique<InputHandler>(std::make_unique<InputCommands>(InputChainStateCommands{
+        std::make_unique<Macro>(std::move(goForwardChainPressInputEvents)),
+        std::make_unique<HoldCommand>(std::make_unique<Macro>(std::move(goForwardChainHoldInputEvents)), Duration(500), Duration(20))
+    }))};
 
-    std::forward_list<Code> keySubProfile0Codes;
-    keySubProfile0Codes.emplace_front(BTN_SIDE);
-    keySubProfile0Codes.emplace_front(BTN_EXTRA);
+    inputEventTrie.AddChain(std::move(goForwardChain), std::move(goForwardHandler));
 
-    std::forward_list<Code> keySubProfile1Codes;
-    keySubProfile1Codes.emplace_front(BTN_LEFT);
-    keySubProfile1Codes.emplace_front(BTN_RIGHT);
-    keySubProfile1Codes.emplace_front(BTN_SIDE);
+    std::vector<CodeValue> leftMetaChain;
+    leftMetaChain.emplace_back(BTN_EXTRA, 1);
 
-    keyProfile->subProfilesCodes.emplace(0, std::move(keySubProfile0Codes));
-    keyProfile->subProfilesCodes.emplace(1, std::move(keySubProfile1Codes));
+    std::vector<InputEvent> leftMetaChainPressInputEvents;
+    leftMetaChainPressInputEvents.emplace_back(EV_KEY, KEY_LEFTMETA, 1);
 
-    std::unique_ptr<RelativeProfile> relativeProfile {std::make_unique<RelativeProfile>()};
+    std::vector<InputEvent> leftMetaChainReleaseInputEvents;
+    leftMetaChainReleaseInputEvents.emplace_back(EV_KEY, KEY_LEFTMETA, 0);
 
-    std::vector<std::unique_ptr<RelativeInputCommand const>> wheelNegativeTiltInputCommands;
-    wheelNegativeTiltInputCommands.reserve(SUB_PROFILES);
+    std::unique_ptr<InputHandler> leftMetaHandler {std::make_unique<InputHandler>(std::make_unique<InputCommands>(InputChainStateCommands{
+        std::make_unique<Macro>(std::move(leftMetaChainPressInputEvents)),
+        nullptr,
+        std::make_unique<Macro>(std::move(leftMetaChainReleaseInputEvents))
+    }))};
 
-    std::vector<InputEvent> wheelNegativeTiltInputEvents;
-    wheelNegativeTiltInputEvents.emplace_back(EV_KEY, KEY_LEFTALT, 1);
-    wheelNegativeTiltInputEvents.emplace_back(EV_KEY, KEY_LEFT, 1);
-    wheelNegativeTiltInputEvents.emplace_back(EV_KEY, KEY_LEFT, 0);
-    wheelNegativeTiltInputEvents.emplace_back(EV_KEY, KEY_LEFTALT, 0);
+    inputEventTrie.AddChain(std::move(leftMetaChain), std::move(leftMetaHandler));
 
-    wheelNegativeTiltInputCommands.emplace_back(std::make_unique<RelativeInputCommand>(
-        std::make_unique<Macro>(std::move(wheelNegativeTiltInputEvents))));
+    std::vector<CodeValue> testChain1;
+    testChain1.emplace_back(REL_HWHEEL, -1);
+    testChain1.emplace_back(REL_HWHEEL_HI_RES, -120);
+    testChain1.emplace_back(BTN_SIDE, 1);
 
-    wheelNegativeTiltInputCommands.emplace_back(nullptr);
+    std::vector<InputEvent> testChainPressInputEvents1;
+    testChainPressInputEvents1.emplace_back(EV_KEY, BTN_EXTRA, 0);
+    testChainPressInputEvents1.emplace_back(EV_KEY, KEY_1, 1);
+    testChainPressInputEvents1.emplace_back(EV_KEY, KEY_1, 0);
 
-    std::vector<std::unique_ptr<RelativeInputCommand const>> wheelPositiveTiltInputCommands;
-    wheelPositiveTiltInputCommands.reserve(SUB_PROFILES);
+    std::vector<InputEvent> testChainHoldInputEvents1;
+    testChainHoldInputEvents1.emplace_back(EV_KEY, KEY_1, 1);
+    testChainHoldInputEvents1.emplace_back(EV_KEY, KEY_1, 0);
 
-    std::unique_ptr<RelativeInputStrategy> wheelNegativeTiltInputStrategy {std::make_unique<RelativeInputStrategy>(std::move(wheelNegativeTiltInputCommands))};
+    std::unique_ptr<InputHandler> testHandler1 {std::make_unique<InputHandler>(std::make_unique<InputCommands>(InputChainStateCommands{
+        std::make_unique<Macro>(std::move(testChainPressInputEvents1)),
+        std::make_unique<HoldCommand>(std::make_unique<Macro>(std::move(testChainHoldInputEvents1)), Duration(500), Duration(20)),
+        nullptr
+    }))};
 
-    std::vector<InputEvent> wheelPositiveTiltInputEvents;
-    wheelPositiveTiltInputEvents.emplace_back(EV_KEY, KEY_LEFTALT, 1);
-    wheelPositiveTiltInputEvents.emplace_back(EV_KEY, KEY_RIGHT, 1);
-    wheelPositiveTiltInputEvents.emplace_back(EV_KEY, KEY_RIGHT, 0);
-    wheelPositiveTiltInputEvents.emplace_back(EV_KEY, KEY_LEFTALT, 0);
+    inputEventTrie.AddChain(std::move(testChain1), std::move(testHandler1));
 
-    wheelPositiveTiltInputCommands.emplace_back(std::make_unique<RelativeInputCommand const>(
-        std::make_unique<Macro>(std::move(wheelPositiveTiltInputEvents))));
+    std::vector<CodeValue> testChain2;
+    testChain2.emplace_back(BTN_EXTRA, 1);
+    testChain2.emplace_back(BTN_RIGHT, 1);
 
-    wheelPositiveTiltInputCommands.emplace_back(nullptr);
+    std::vector<InputEvent> testChainPressInputEvents2;
+    testChainPressInputEvents2.emplace_back(EV_KEY, BTN_EXTRA, 0);
+    testChainPressInputEvents2.emplace_back(EV_KEY, KEY_2, 1);
+    testChainPressInputEvents2.emplace_back(EV_KEY, KEY_2, 0);
 
-    std::unique_ptr<RelativeInputStrategy> wheelPositiveTiltInputStrategy {std::make_unique<RelativeInputStrategy>(std::move(wheelPositiveTiltInputCommands))};
+    std::vector<InputEvent> testChainHoldInputEvents2;
+    testChainHoldInputEvents2.emplace_back(EV_KEY, KEY_2, 1);
+    testChainHoldInputEvents2.emplace_back(EV_KEY, KEY_2, 0);
 
-    relativeProfile->inputs.try_emplace(REL_HWHEEL, std::move(wheelNegativeTiltInputStrategy), std::move(wheelPositiveTiltInputStrategy));
+    std::unique_ptr<InputHandler> testHandler2 {std::make_unique<InputHandler>(std::make_unique<InputCommands>(InputChainStateCommands{
+        std::make_unique<Macro>(std::move(testChainPressInputEvents2)),
+        std::make_unique<HoldCommand>(std::make_unique<Macro>(std::move(testChainHoldInputEvents2)), Duration(500), Duration(20)),
+        nullptr
+    }))};
 
-    std::forward_list<RelativeCode> relativeSubProfile0Codes;
-    relativeSubProfile0Codes.emplace_front(REL_HWHEEL, true, true);
-
-    relativeProfile->subProfilesCodes.emplace(0, std::move(relativeSubProfile0Codes));
-    relativeProfile->subProfilesCodes.try_emplace(1);
+    inputEventTrie.AddChain(std::move(testChain2), std::move(testHandler2));
 
     std::unordered_set<int> inputEvs;
 
@@ -162,7 +194,11 @@ void DevicesManager::Start()
 
     std::unordered_set<int> inputEvKeys;
 
+    inputEvKeys.emplace(KEY_1);
+    inputEvKeys.emplace(KEY_2);
+    inputEvKeys.emplace(KEY_3);
     inputEvKeys.emplace(KEY_LEFTCTRL);
+    inputEvKeys.emplace(KEY_LEFTMETA);
     inputEvKeys.emplace(KEY_C);
     inputEvKeys.emplace(KEY_V);
     inputEvKeys.emplace(KEY_LEFTALT);
@@ -181,6 +217,8 @@ void DevicesManager::Start()
     inputEvRels.emplace(REL_Y);
     inputEvRels.emplace(REL_HWHEEL);
     inputEvRels.emplace(REL_WHEEL);
+    inputEvRels.emplace(REL_WHEEL_HI_RES);
+    inputEvRels.emplace(REL_HWHEEL_HI_RES);
 
     std::unordered_set<int> inputEvMsc;
     inputEvMsc.emplace(MSC_SCAN);
@@ -201,11 +239,9 @@ void DevicesManager::Start()
 
     deviceCapableInputs.try_emplace(UI_SET_MSCBIT, std::move(inputEvMsc));
 
-    CreateVirtualDeviceWrapper(10, VirtualDeviceData{std::move(deviceCapableInputs), usetup}, {"/dev/input/event2"});
+    CreateVirtualDeviceWrapper(10, VirtualDeviceData{std::move(deviceCapableInputs), usetup}, {"/dev/input/by-path/pci-0000:13:00.4-usbv2-0:1:1.0-event-mouse"});
 
-    _devicesWrapper.at(10).GetVirtualDevice().SetKeyProfile(std::move(keyProfile));
-
-    _devicesWrapper.at(10).GetVirtualDevice().SetRelativeProfile(std::move(relativeProfile));
+    RegisterDeviceInputEventTrie(10, std::move(inputEventTrie));
 }
 
 void DevicesManager::Loop()
@@ -221,61 +257,64 @@ void DevicesManager::Loop()
 void DevicesManager::CreateVirtualDeviceWrapper(DeviceId deviceId, VirtualDeviceData&& virtualDeviceData,
     PlatformListenerData&& platformListenerData)
 {
-    _devicesWrapper.try_emplace(deviceId, deviceId, std::move(virtualDeviceData), std::move(platformListenerData));
-    _deviceInputEventsStorage.try_emplace(deviceId);
+    _devicesWrapper.try_emplace(deviceId, deviceId, std::move(virtualDeviceData));
     _devicesMutex.try_emplace(deviceId);
+    _devicesWrapper.at(deviceId).Start(deviceId, std::move(platformListenerData));
 }
 
-void DevicesManager::RegisterInputEvents(DeviceId deviceId, std::vector<InputEvent>&& inputEvents)
+void DevicesManager::RegisterDeviceInputEventTrie(DeviceId deviceId, InputEventTrie&& inputEventTrie)
 {
-    PlatformVirtualDevice& virtualDevice {_devicesWrapper.at(deviceId).GetVirtualDevice()};
+    _devicesWrapper.at(deviceId).GetPlatformChainsHandler().RegisterInputEventTrie(std::move(inputEventTrie));
+}
 
-    std::vector<InputEvent> notRegisteredInputs;
+bool DevicesManager::UpdateDeviceInputEventChain(DeviceId deviceId, const std::vector<InputEvent>& inputEvents)
+{
+    ChainsHandler& chainsHandler {_devicesWrapper.at(deviceId).GetPlatformChainsHandler()};
 
-    for (const auto& inputEvent : inputEvents)
+    bool needToExecute {false};
+
+    std::mutex& deviceMutex {_devicesMutex.at(deviceId)};
+
+    deviceMutex.lock();
+    for (auto&& inputEvent : inputEvents)
     {
-        if (virtualDevice.HasInputRegistered(inputEvent))
-        {
-            Emit(deviceId, std::move(notRegisteredInputs));
-            notRegisteredInputs.clear();
+        needToExecute |= chainsHandler.HandleInputEvent(std::move(inputEvent));
+    }
+    deviceMutex.unlock();
 
-            AppendInputEventToDevice(deviceId, {inputEvent});
-            continue;
-        }
-
-        notRegisteredInputs.push_back(inputEvent);
+    if (needToExecute)
+    {
+        _onDeviceExecuteChain.TriggerNotification(deviceId);
     }
 
-    Emit(deviceId, std::move(notRegisteredInputs));
+    return needToExecute;
 }
 
-void DevicesManager::AppendInputEventToDevice(DeviceId deviceId, InputEvent inputEvent)
+bool DevicesManager::RemoveDeviceOutdatedRelativeInputs(DeviceId deviceId)
 {
     std::mutex& deviceMutex {_devicesMutex.at(deviceId)};
 
-    deviceMutex.lock();
-    _deviceInputEventsStorage.at(deviceId).push(inputEvent);
-    deviceMutex.unlock();
+    bool hasChainChanged{false};
 
-    _onDeviceRegisterInput.at(deviceId).Trigger();
-}
-
-InputEvent DevicesManager::GetDeviceInputEvent(DeviceId deviceId)
-{
-    std::mutex& deviceMutex {_devicesMutex.at(deviceId)};
+    ChainsHandler& chainsHandler {_devicesWrapper.at(deviceId).GetPlatformChainsHandler()};
 
     deviceMutex.lock();
-    const InputEvent& inputEvent {_deviceInputEventsStorage.at(deviceId).front()};
 
-    _deviceInputEventsStorage.at(deviceId).pop();
+    hasChainChanged = chainsHandler.RemoveOutdatedRelativeInputs();
+
     deviceMutex.unlock();
 
-    return inputEvent;
+    return hasChainChanged;
 }
 
-void DevicesManager::ExecuteInputEvent(DeviceId deviceId, const InputEvent& inputEvent)
+void DevicesManager::ExecuteDeviceChains(DeviceId deviceId)
 {
-    _devicesWrapper.at(deviceId).GetVirtualDevice().ExecuteInput(deviceId, inputEvent);
+    _devicesWrapper.at(deviceId).GetPlatformChainsHandler().ExecuteChains(deviceId);
+}
+
+void DevicesManager::StopExecutingDeviceChains(DeviceId deviceId)
+{
+    _devicesWrapper.at(deviceId).GetPlatformChainsHandler().StopExecutingChains(deviceId);
 }
 
 void DevicesManager::Emit(DeviceId deviceId, std::vector<InputEvent>&& inputEvents)
@@ -290,21 +329,16 @@ void DevicesManager::Emit(DeviceId deviceId, std::vector<InputEvent>&& inputEven
     virtualDevice.Synchronize();
 }
 
-void DevicesManager::ChangeDeviceCurrentSubProfile(DeviceId deviceId, uint8_t subProfileIndex)
+std::weak_ptr<std::function<void()>> DevicesManager::SubscribeToDeviceRegisterInputEvent(DeviceId deviceId, std::function<void()>&& action)
 {
-    _devicesWrapper.at(deviceId).GetVirtualDevice().ChangeCurrentSubProfile(subProfileIndex);
+    _onDeviceExecuteChain.AddEntry(deviceId);
+    return _onDeviceExecuteChain.Subscribe(deviceId, std::move(action));
 }
 
-std::weak_ptr<std::function<void()>> DevicesManager::SubscribeToDeviceRegisterInput(DeviceId deviceId, std::function<void()>&& action)
+void DevicesManager::UnsubscribeToDeviceRegisterInputEvent(DeviceId deviceId)
 {
-    auto [it, inserted] = _onDeviceRegisterInput.try_emplace(deviceId);
-    return it->second.Subscribe(std::move(action));
-}
-
-void DevicesManager::UnsubscribeToDeviceRegisterInput(DeviceId deviceId)
-{
-    _onDeviceRegisterInput.at(deviceId).UnsubscribeAll();
-    _onDeviceRegisterInput.erase(deviceId);
+    _onDeviceExecuteChain.UnsubscribeAllNotification(deviceId);
+    _onDeviceExecuteChain.RemoveEntry(deviceId);
 }
 
 std::weak_ptr<std::function<void()>> DevicesManager::SubscribeToTriggerKeyHoldCommand(std::function<void()>&& action)
@@ -337,11 +371,5 @@ void DevicesManager::RemoveVirtualDevices()
     for (const auto& deviceId : _devicesWrapper | std::views::keys)
     {
         _devicesWrapper.erase(deviceId);
-
-        std::mutex& deviceMutex {_devicesMutex.at(deviceId)};
-
-        deviceMutex.lock();
-        _deviceInputEventsStorage.erase(deviceId);
-        deviceMutex.unlock();
     }
 }

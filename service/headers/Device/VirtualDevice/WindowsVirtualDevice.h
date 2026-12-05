@@ -1,23 +1,28 @@
 #pragma once
-#include "BaseVirtualDevice.h"
+#include "DeviceUsings.h"
 
-class WindowsVirtualDevice : public BaseVirtualDevice
+class InputEventTrie;
+struct InputEvent;
+
+class WindowsVirtualDevice
 {
 public:
 
-    ~WindowsVirtualDevice() override = default;
+    WindowsVirtualDevice() = default;
 
-    bool HasInputRegistered(const InputEvent& inputEvent) override;
+    WindowsVirtualDevice(const WindowsVirtualDevice& other) = delete;
+    WindowsVirtualDevice& operator=(const WindowsVirtualDevice& other) = delete;
+    WindowsVirtualDevice(WindowsVirtualDevice&& other) noexcept;
+    WindowsVirtualDevice& operator=(WindowsVirtualDevice&& other) = delete;
 
-    void ExecuteInput(DeviceId deviceId, const InputEvent& inputEvent) override;
+    ~WindowsVirtualDevice();
 
-    void Emit(const InputEvent& inputEvent) override;
+    void Emit(const InputEvent& inputEvent);
 
-    void Synchronize() override;
+    void Synchronize();
 
-    void Destroy() override;
+    void Destroy();
 
 private:
-
 
 };

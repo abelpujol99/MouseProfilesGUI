@@ -1,41 +1,28 @@
 #pragma once
-#include <string>
-#include <unordered_set>
 
-#include "Device/VirtualDevice/BaseVirtualDevice.h"
-#include "Profile/LinuxFileCodes.h"
+struct InputEvent;
 
-class LinuxVirtualDevice : public BaseVirtualDevice
+class LinuxVirtualDevice
 {
 public:
 
-    LinuxVirtualDevice(int file);
+    LinuxVirtualDevice(int writeFile);
 
     LinuxVirtualDevice(const LinuxVirtualDevice& other) = delete;
     LinuxVirtualDevice& operator=(const LinuxVirtualDevice& other) = delete;
 
-    LinuxVirtualDevice(LinuxVirtualDevice&& other) noexcept = default;
-    LinuxVirtualDevice& operator=(LinuxVirtualDevice&& other) noexcept = default;
+    LinuxVirtualDevice(LinuxVirtualDevice&& other) noexcept;
+    LinuxVirtualDevice& operator=(LinuxVirtualDevice&& other) = delete;
 
-    ~LinuxVirtualDevice() override;
+    ~LinuxVirtualDevice();
 
-    bool HasInputRegistered(const InputEvent& inputEvent) override;
+    void Emit(const InputEvent& inputEvent) const;
 
-    void ExecuteInput(DeviceId deviceId, const InputEvent& inputEvent) override;
+    void Synchronize() const;
 
-    void Emit(const InputEvent& inputEvent) override;
-
-    void Synchronize() override;
-
-    void Destroy() override;
+    void Destroy() const;
 
 private:
 
-    bool _keepLooping {true};
-
-    std::string _filePath;
-
-    std::unordered_set<Code> _codes;
-
-    int _writeFile;
+    const int _writeFile;
 };

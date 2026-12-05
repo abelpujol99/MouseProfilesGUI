@@ -8,5 +8,5 @@ public:
 
     virtual ~ICommand() = default;
 
-    virtual void Execute(DeviceId deviceId) const = 0;
+    virtual void Execute(const DeviceId deviceId) const = 0;
 };

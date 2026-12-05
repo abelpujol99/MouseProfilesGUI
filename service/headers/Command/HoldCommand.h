@@ -10,15 +10,20 @@ public:
 
     HoldCommand(std::unique_ptr<ICommand>&& command, Duration&& millisToStart, Duration&& millisToRepeat);
 
-    [[nodiscard]] const Duration& GetMillisToStart() const;
+    HoldCommand(const HoldCommand& other) = delete;
+    HoldCommand operator=(const HoldCommand& other) = delete;
+    HoldCommand(HoldCommand&& other) noexcept;
+    HoldCommand operator=(HoldCommand&& other) = delete;
 
-    [[nodiscard]] const Duration& GetMillisToRepeat() const;
+    const Duration GetMillisToStart() const;
 
-    void ExecuteCommand(DeviceId deviceId) const;
+    const Duration GetMillisToRepeat() const;
+
+    void ExecuteCommand(const DeviceId deviceId) const;
 
 private:
 
-    const std::unique_ptr<ICommand> _command;
+    std::unique_ptr<ICommand const> _command;
 
     const Duration _millisToStart;
 

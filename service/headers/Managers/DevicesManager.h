@@ -1,18 +1,18 @@
 #pragma once
 
-#include <list>
 #include <memory>
 #include <queue>
 #include <unordered_map>
 
 #include "DeviceUsings.h"
-#include "Device/DeviceData.h"
 #include "Device/DeviceWrapper.h"
-#include "Input/InputEvent.h"
+#include "Event/InputEvent.h"
+#include "InformationBus/InformationBus.h"
 #include "Notification/NotificationBus.h"
 #include "Trigger/TriggerBus.h"
 #include "Utilities/Usings/PlatformUsings.h"
 
+class InputEventChain;
 class VirtualDeviceData;
 
 class DevicesManager
@@ -32,21 +32,21 @@ public:
 
     void CreateVirtualDeviceWrapper(DeviceId deviceId, VirtualDeviceData&& virtualDeviceData, PlatformListenerData&& platformListenerData);
 
-    void RegisterInputEvents(DeviceId deviceId, std::vector<InputEvent>&& inputEvents);
+    void RegisterDeviceInputEventTrie(DeviceId deviceId, InputEventTrie&& inputEventTrie);
 
-    void AppendInputEventToDevice(DeviceId deviceId, InputEvent inputEvent);
+    bool UpdateDeviceInputEventChain(DeviceId deviceId, const std::vector<InputEvent>& inputEvents);
 
-    InputEvent GetDeviceInputEvent(DeviceId deviceId);
+    bool RemoveDeviceOutdatedRelativeInputs(DeviceId deviceId);
 
-    void ExecuteInputEvent(DeviceId deviceId, const InputEvent& inputEvent);
+    void ExecuteDeviceChains(DeviceId deviceId);
+
+    void StopExecutingDeviceChains(DeviceId deviceId);
 
     void Emit(DeviceId deviceId, std::vector<InputEvent>&& inputEvents);
 
-    void ChangeDeviceCurrentSubProfile(DeviceId deviceId, uint8_t subProfileIndex);
+    std::weak_ptr<std::function<void()>> SubscribeToDeviceRegisterInputEvent(DeviceId deviceId, std::function<void()>&& action);
 
-    std::weak_ptr<std::function<void()>> SubscribeToDeviceRegisterInput(DeviceId deviceId, std::function<void()>&& action);
-
-    void UnsubscribeToDeviceRegisterInput(DeviceId deviceId);
+    void UnsubscribeToDeviceRegisterInputEvent(DeviceId deviceId);
 
     std::weak_ptr<std::function<void()>> SubscribeToTriggerKeyHoldCommand(std::function<void()>&& action);
 
@@ -66,9 +66,7 @@ private:
 
     std::unordered_map<DeviceId, DeviceWrapper> _devicesWrapper;
 
-    std::unordered_map<DeviceId, std::queue<InputEvent>> _deviceInputEventsStorage;
-
-    std::unordered_map<DeviceId, TriggerBus> _onDeviceRegisterInput;
+    NotificationBus<DeviceId> _onDeviceExecuteChain;
 
     TriggerBus _triggerKeyHoldCommandEvent;
 

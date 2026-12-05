@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Serialization/Devices.h"
-#include "Trigger/TriggerBus.h"
 
 class ApplicationManager
 {

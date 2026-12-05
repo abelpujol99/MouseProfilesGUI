@@ -1,8 +1,8 @@
 #pragma once
 #include <functional>
-#include <mutex>
 
-#include "InputCommands.h"
+#include "Input/InputCommands.h"
+#include "TimeUsings.h"
 
 class InputHandler
 {
@@ -33,5 +33,5 @@ private:
 
     TimePoint _previousTimePoint;
 
-    std::weak_ptr<std::function<void()>> _subscriptionToTriggerHoldCommand;
+    std::function<void()>* _subscriptionToTriggerHoldCommand {nullptr};
 };

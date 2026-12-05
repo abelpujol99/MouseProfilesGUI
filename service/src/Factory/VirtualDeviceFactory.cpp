@@ -9,7 +9,7 @@
 #include "Device/VirtualDeviceData.h"
 #include "Device/VirtualDevice/LinuxVirtualDevice.h"
 #include "Device/VirtualDevice/WindowsVirtualDevice.h"
-#include "Utilities/Usings/PlatformUsings.h"
+#include "Utilities/Defines/PlatformDefines.h"
 
 LinuxVirtualDevice VirtualDeviceFactory::CreateLinuxVirtualDevice(VirtualDeviceData&& virtualDeviceData)
 {

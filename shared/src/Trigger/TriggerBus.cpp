@@ -15,31 +15,34 @@ void TriggerBus::Trigger()
     }
 }
 
-std::weak_ptr<TriggerBus::TTrigger> TriggerBus::Subscribe(std::function<void()>&& action)
+TriggerBus::TTrigger* TriggerBus::Subscribe(TTrigger&& action)
 {
-    std::shared_ptr<TTrigger> sharedAction {std::make_shared<TTrigger>(action)};
-    _triggers.emplace_back(sharedAction);
-    return sharedAction;
+    std::unique_ptr<TTrigger> uniqueAction {std::make_unique<TTrigger>(action)};
+    TTrigger* actionPointer {uniqueAction.get()};
+    _triggers.push_back(std::move(uniqueAction));
+    return actionPointer;
 }
 
-void TriggerBus::Unsubscribe(std::weak_ptr<TTrigger>&& weakAction)
+void TriggerBus::Unsubscribe(TTrigger*&& action)
 {
-    if (const auto action {weakAction.lock()})
+    if (action == nullptr)
     {
-        TTriggerVectorConstIterator itEnd {_triggers.cend()};
+        return;
+    }
 
-        for (TTriggerVectorIterator it {_triggers.begin()}; it != itEnd;)
+    TTriggerVectorConstIterator itEnd {_triggers.cend()};
+
+    for (TTriggerVectorIterator it {_triggers.begin()}; it != itEnd;)
+    {
+        if (it->get() != action)
         {
-            if (*it != action)
-            {
-                ++it;
-                continue;
-            }
-
-            it = _triggers.erase(it);
-
-            return;
+            ++it;
+            continue;
         }
+
+        it = _triggers.erase(it);
+
+        return;
     }
 }
 

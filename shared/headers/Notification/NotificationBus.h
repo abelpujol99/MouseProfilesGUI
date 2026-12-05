@@ -9,7 +9,7 @@ class NotificationBus
 {
     using TEvent = std::function<void()>;
 
-    using TEventVector = std::vector<std::shared_ptr<TEvent>>;
+    using TEventVector = std::vector<std::unique_ptr<TEvent>>;
     using TEventVectorIterator = typename TEventVector::iterator;
     using TEventVectorConstIterator = typename TEventVector::const_iterator;
 
@@ -28,8 +28,8 @@ public:
 
     void TriggerNotification(T notification);
 
-    std::weak_ptr<TEvent> Subscribe(T notification, TEvent&& action);
-    void Unsubscribe(T notification, std::weak_ptr<TEvent>&& weakAction);
+    TEvent* Subscribe(T notification, TEvent&& action);
+    void Unsubscribe(T notification, TEvent*&& weakAction);
     void UnsubscribeAllNotification(T notification);
     void UnsubscribeAll();
 
@@ -73,39 +73,42 @@ void NotificationBus<T>::TriggerNotification(T notification)
 }
 
 template <typename T>
-std::weak_ptr<typename NotificationBus<T>::TEvent> NotificationBus<T>::Subscribe(T notification, TEvent&& action)
+NotificationBus<T>::TEvent* NotificationBus<T>::Subscribe(T notification, TEvent&& action)
 {
-    std::shared_ptr<TEvent> sharedAction {std::make_shared<TEvent>(action)};
-    _notifications.at(notification).push_back(sharedAction);
-    return sharedAction;
+    std::unique_ptr<TEvent> uniqueAction {std::make_unique<TEvent>(action)};
+    TEvent* actionPointer {uniqueAction.get()};
+    _notifications.at(notification).push_back(std::move(uniqueAction));
+    return actionPointer;
 }
 
 template <typename T>
-void NotificationBus<T>::Unsubscribe(T notification, std::weak_ptr<TEvent>&& weakAction)
+void NotificationBus<T>::Unsubscribe(T notification, TEvent*&& action)
 {
-    if (const auto action {weakAction.lock()})
+    if (action == nullptr)
     {
-        TEventMapConstIterator itMapEnd {_notifications.cend()};
+        return;
+    }
 
-        for (TEventMapIterator itMap {_notifications.begin()}; itMap != itMapEnd; ++itMap)
+    TEventMapConstIterator itMapEnd {_notifications.cend()};
+
+    for (TEventMapIterator itMap {_notifications.begin()}; itMap != itMapEnd; ++itMap)
+    {
+        if (itMap->first != notification)
         {
-            if (itMap->first != notification)
+            continue;
+        }
+
+        TEventVectorConstIterator itValueEnd {itMap->second.cend()};
+
+        for (TEventVectorIterator itValue {itMap->second.begin()}; itValue != itValueEnd; ++itValue)
+        {
+            if (itValue->get() != action)
             {
                 continue;
             }
 
-            TEventVectorConstIterator itValueEnd {itMap->second.cend()};
-
-            for (TEventVectorIterator itValue {itMap->second.begin()}; itValue != itValueEnd; ++itValue)
-            {
-                if (*itValue != action)
-                {
-                    continue;
-                }
-
-                _notifications.at(itMap->first).erase(itValue);
-                return;
-            }
+            _notifications.at(itMap->first).erase(itValue);
+            return;
         }
     }
 }

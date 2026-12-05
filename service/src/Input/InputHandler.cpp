@@ -1,5 +1,7 @@
 #include "Input/InputHandler.h"
 
+#include "Command/HoldCommand.h"
+#include "Command/ICommand.h"
 #include "Managers/DevicesManager.h"
 
 InputHandler::InputHandler(std::unique_ptr<InputCommands const>&& inputCommands) : _inputCommands(std::move(inputCommands))

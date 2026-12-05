@@ -1,16 +1,10 @@
 #pragma once
 
-#include <memory>
-#include <queue>
-#include <unordered_map>
-
 #include "DeviceUsings.h"
 #include "Device/DeviceWrapper.h"
-#include "Event/InputEvent.h"
-#include "InformationBus/InformationBus.h"
 #include "Notification/NotificationBus.h"
 #include "Trigger/TriggerBus.h"
-#include "Utilities/Usings/PlatformUsings.h"
+#include "Utilities/Defines/PlatformDefines.h"
 
 class InputEventChain;
 class VirtualDeviceData;
@@ -44,13 +38,13 @@ public:
 
     void Emit(DeviceId deviceId, std::vector<InputEvent>&& inputEvents);
 
-    std::weak_ptr<std::function<void()>> SubscribeToDeviceRegisterInputEvent(DeviceId deviceId, std::function<void()>&& action);
+    std::function<void()>* SubscribeToDeviceRegisterInputEvent(DeviceId deviceId, std::function<void()>&& action);
 
     void UnsubscribeToDeviceRegisterInputEvent(DeviceId deviceId);
 
-    std::weak_ptr<std::function<void()>> SubscribeToTriggerKeyHoldCommand(std::function<void()>&& action);
+    std::function<void()>* SubscribeToTriggerKeyHoldCommand(std::function<void()>&& action);
 
-    void UnsubscribeToTriggerKeyHoldCommand(std::weak_ptr<std::function<void()>>&& action);
+    void UnsubscribeToTriggerKeyHoldCommand(std::function<void()>* action);
 
     void RemoveVirtualDevice(DeviceId deviceId);
 

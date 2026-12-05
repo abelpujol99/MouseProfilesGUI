@@ -3,10 +3,9 @@
 #include <unordered_map>
 
 #include "Event/CodeValue.h"
+#include "Utilities/Defines/InputChainDefines.h"
 
 class InputHandler;
-
-using Depth = uint8_t;
 
 struct Node
 {

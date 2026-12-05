@@ -3,7 +3,7 @@
 
 #include <vector>
 
-#include "Event/InputEvent.h"
+struct InputEvent;
 
 class Macro : public ICommand
 {

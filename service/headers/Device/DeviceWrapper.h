@@ -1,9 +1,8 @@
 #pragma once
-#include <condition_variable>
 
-#include "Emitter/RemapperEmitter.h"
+#include "Utilities/Defines/PlatformDefines.h"
 #include "Input/InputChain/ChainsHandler.h"
-#include "Utilities/Usings/PlatformUsings.h"
+#include "Device/Emitter/RemapperEmitter.h"
 
 class VirtualDeviceData;
 

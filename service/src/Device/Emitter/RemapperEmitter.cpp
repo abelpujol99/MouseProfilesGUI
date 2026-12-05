@@ -1,5 +1,8 @@
 #include "Device/Emitter/RemapperEmitter.h"
 
+#include <condition_variable>
+#include <mutex>
+
 #include "TimeDefines.h"
 #include "Managers/DevicesManager.h"
 

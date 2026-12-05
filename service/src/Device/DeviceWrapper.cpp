@@ -1,5 +1,8 @@
 #include "Device/DeviceWrapper.h"
 
+#include <condition_variable>
+#include <mutex>
+
 #include "Device/VirtualDeviceData.h"
 #include "Factory/VirtualDeviceFactory.h"
 

@@ -2,6 +2,7 @@
 #include <memory>
 
 class ICommand;
+class HoldCommand;
 
 struct InputChainStateCommands
 {

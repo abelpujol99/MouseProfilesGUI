@@ -1,7 +1,6 @@
 #pragma once
 
 #include <thread>
-#include <string>
 
 #include "DeviceUsings.h"
 

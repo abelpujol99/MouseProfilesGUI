@@ -10,7 +10,7 @@ class ObserverMap : public IObserver
 {
 	using TEvent = std::function<void(TValue)>;
 
-	using TEventList = std::vector<std::shared_ptr<TEvent>>;
+	using TEventList = std::vector<std::unique_ptr<TEvent>>;
 	using TEventListIterator = typename TEventList::iterator;
 	using TEventListConstIterator = typename TEventList::const_iterator;
 
@@ -37,8 +37,8 @@ public:
 	TValue GetValue(TKey key) const;
 	void SetValue(TKey key, TValue data);
 
-	std::weak_ptr<TEvent> Subscribe(TKey key, TEvent&& action);
-	void Unsubscribe(TKey key, std::weak_ptr<TEvent>&& weakAction);
+	TEvent* Subscribe(TKey key, TEvent&& action);
+	void Unsubscribe(TKey key, TEvent*&& weakAction);
 	void UnsubscribeAllKey(TKey key);
 	void UnsubscribeAll() override;
 
@@ -110,41 +110,44 @@ void ObserverMap<TKey, TValue>::SetValue(TKey key, TValue data)
 }
 
 template <typename TKey, typename TValue>
-std::weak_ptr<typename ObserverMap<TKey, TValue>::TEvent> ObserverMap<TKey, TValue>::Subscribe(TKey key, TEvent&& action)
+ObserverMap<TKey, TValue>::TEvent* ObserverMap<TKey, TValue>::Subscribe(TKey key, TEvent&& action)
 {
-	std::shared_ptr<TEvent> sharedAction {std::make_shared<TEvent>(action)};
-	_events.at(key).push_back(sharedAction);
-	return sharedAction;
+	std::unique_ptr<TEvent> uniqueAction {std::make_unique<TEvent>(action)};
+	TEvent* actionPointer {uniqueAction.get()};
+	_events.at(key).push_back(std::move(uniqueAction));
+	return actionPointer;
 }
 
 template <typename TKey, typename TValue>
-void ObserverMap<TKey, TValue>::Unsubscribe(TKey key, std::weak_ptr<TEvent>&& weakAction)
+void ObserverMap<TKey, TValue>::Unsubscribe(TKey key, std::weak_ptr<TEvent>*&& action)
 {
-	if (const auto action {weakAction.lock()})
+	if (action == nullptr)
 	{
-		TEventMapConstIterator itMapEnd {_events.cend()};
+		return;
+	}
 
-		for (TEventMapIterator itMap {_events.begin()}; itMap != itMapEnd; ++itMap)
+	TEventMapConstIterator itMapEnd {_events.cend()};
+
+	for (TEventMapIterator itMap {_events.begin()}; itMap != itMapEnd; ++itMap)
+	{
+		if (itMap->first != key)
 		{
-			if (itMap->first != key)
+			continue;
+		}
+
+		TEventListConstIterator itValueEnd {itMap->second.cend()};
+
+		for (TEventListIterator itValue {itMap->second.begin()}; itValue != itValueEnd;)
+		{
+			if (itValue->get() != action)
 			{
+				++itValue;
 				continue;
 			}
 
-			TEventListConstIterator itValueEnd {itMap->second.cend()};
+			itValue = _events.at(itMap->first).erase(itValue);
 
-			for (TEventListIterator itValue {itMap->second.begin()}; itValue != itValueEnd;)
-			{
-				if (*itValue != action)
-				{
-					++itValue;
-					continue;
-				}
-
-				itValue = _events.at(itMap->first).erase(itValue);
-
-				return;
-			}
+			return;
 		}
 	}
 }

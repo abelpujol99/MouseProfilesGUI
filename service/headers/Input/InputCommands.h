@@ -1,10 +1,11 @@
 #pragma once
 #include <memory>
 
-#include "Command/HoldCommand.h"
-#include "Command/ICommand.h"
+#include "DeviceUsings.h"
 
 struct InputChainStateCommands;
+class ICommand;
+class HoldCommand;
 
 class InputCommands
 {

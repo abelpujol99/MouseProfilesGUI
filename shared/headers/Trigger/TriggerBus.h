@@ -8,7 +8,7 @@ class TriggerBus
 {
     using TTrigger = std::function<void()>;
     
-    using TTriggerVector = std::vector<std::shared_ptr<TTrigger>>;
+    using TTriggerVector = std::vector<std::unique_ptr<TTrigger>>;
     using TTriggerVectorIterator = typename TTriggerVector::iterator;
     using TTriggerVectorConstIterator = typename TTriggerVector::const_iterator;
     
@@ -19,8 +19,8 @@ public:
 
     void Trigger();
     
-    std::weak_ptr<TTrigger> Subscribe(TTrigger&& action);
-    void Unsubscribe(std::weak_ptr<TTrigger>&& weakAction);
+    TTrigger* Subscribe(TTrigger&& action);
+    void Unsubscribe(TTrigger*&& action);
     void UnsubscribeAll();
 
 private:

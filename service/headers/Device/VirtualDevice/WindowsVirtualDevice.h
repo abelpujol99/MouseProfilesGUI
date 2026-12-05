@@ -1,5 +1,4 @@
 #pragma once
-#include "DeviceUsings.h"
 
 class InputEventTrie;
 struct InputEvent;

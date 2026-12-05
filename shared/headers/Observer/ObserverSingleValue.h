@@ -10,7 +10,7 @@ class ObserverSingleValue : public IObserver
 {
 
 	using TEventHandler = std::function<void(T)>;
-	using TEventList = std::list<std::shared_ptr<TEventHandler>>;
+	using TEventList = std::list<std::unique_ptr<TEventHandler>>;
 	using TEventListIterator = typename TEventList::iterator;
 	using TEventListConstIterator = typename TEventList::const_iterator;
 
@@ -30,8 +30,8 @@ public:
 	T GetValue() const;
 	void SetValue(T data);
 
-	std::weak_ptr<TEventHandler> Subscribe(TEventHandler action);
-	void Unsubscribe(const std::weak_ptr<TEventHandler>& weakAction);
+	TEventHandler* Subscribe(TEventHandler action);
+	void Unsubscribe(TEventHandler*&& weakAction);
 	void UnsubscribeAll() override;
 
 private:
@@ -89,32 +89,35 @@ void ObserverSingleValue<T>::SetValue(T data)
 }
 
 template <typename T>
-std::weak_ptr<typename ObserverSingleValue<T>::TEventHandler> ObserverSingleValue<T>::Subscribe(TEventHandler action)
+ObserverSingleValue<T>::TEventHandler* ObserverSingleValue<T>::Subscribe(TEventHandler action)
 {
-	std::shared_ptr<TEventHandler> sharedAction {std::make_shared<TEventHandler>(action)};
-	_events.push_back(sharedAction);
-	return sharedAction;
+	std::unique_ptr<TEventHandler> uniqueAction {std::make_unique<TEventHandler>(action)};
+	TEventHandler* actionPointer {uniqueAction.get()};
+	_events.push_back(std::move(uniqueAction));
+	return actionPointer;
 }
 
 template <typename T>
-void ObserverSingleValue<T>::Unsubscribe(const std::weak_ptr<TEventHandler>& weakAction)
+void ObserverSingleValue<T>::Unsubscribe(TEventHandler*&& action)
 {
-	if (const auto action {weakAction.lock()})
+	if (action == nullptr)
 	{
-		TEventListConstIterator itEnd {_events.cend()};
+		return;
+	}
 
-		for (TEventListIterator it {_events.begin()}; it != itEnd;)
+	TEventListConstIterator itEnd {_events.cend()};
+
+	for (TEventListIterator it {_events.begin()}; it != itEnd;)
+	{
+		if (it->get() != action)
 		{
-			if (*it != action)
-			{
-				++it;
-				continue;
-			}
-
-			it = _events.erase(it);
-
-			return;
+			++it;
+			continue;
 		}
+
+		it = _events.erase(it);
+
+		return;
 	}
 }
 

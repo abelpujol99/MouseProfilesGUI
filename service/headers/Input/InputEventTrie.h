@@ -1,13 +1,23 @@
 #pragma once
 #include <memory>
+#include <vector>
 
-#include "InputHandler.h"
-#include "Event/CodeValue.h"
-#include "InputChain/Node.h"
+class InputHandler;
+struct CodeValue;
+struct Node;
 
 class InputEventTrie
 {
 public:
+
+    InputEventTrie();
+
+    InputEventTrie(const InputEventTrie& other) = delete;
+    InputEventTrie& operator=(const InputEventTrie& other) = delete;
+    InputEventTrie(InputEventTrie&& other) noexcept;
+    InputEventTrie& operator=(InputEventTrie&& other) noexcept;
+
+    ~InputEventTrie();
 
     void AddChain(std::vector<CodeValue>&& chain, std::unique_ptr<InputHandler>&& inputHandler) const;
 
@@ -17,5 +27,5 @@ public:
 
 private:
 
-    std::unique_ptr<Node> _root {std::make_unique<Node>(0, nullptr, CodeValue{}, nullptr)};
+    std::unique_ptr<Node> _root;
 };

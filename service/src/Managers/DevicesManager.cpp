@@ -1,15 +1,16 @@
 #include "Managers/DevicesManager.h"
 
+#include <mutex>
 #include <ranges>
+#include <unordered_set>
 #include <linux/input.h>
 #include <linux/uinput.h>
 
-#include "TimeDefines.h"
+#include "Command/HoldCommand.h"
 #include "Command/Macro.h"
-#include "Command/ShutdownApplication.h"
-#include "Factory/VirtualDeviceFactory.h"
 #include "Device/VirtualDeviceData.h"
-#include "Event/CodeValueChain.h"
+#include "Event/InputEvent.h"
+#include "Input/InputHandler.h"
 #include "Input/InputChain/InputChainStateCommands.h"
 
 DevicesManager::~DevicesManager() noexcept
@@ -329,7 +330,7 @@ void DevicesManager::Emit(DeviceId deviceId, std::vector<InputEvent>&& inputEven
     virtualDevice.Synchronize();
 }
 
-std::weak_ptr<std::function<void()>> DevicesManager::SubscribeToDeviceRegisterInputEvent(DeviceId deviceId, std::function<void()>&& action)
+std::function<void()>* DevicesManager::SubscribeToDeviceRegisterInputEvent(DeviceId deviceId, std::function<void()>&& action)
 {
     _onDeviceExecuteChain.AddEntry(deviceId);
     return _onDeviceExecuteChain.Subscribe(deviceId, std::move(action));
@@ -341,12 +342,12 @@ void DevicesManager::UnsubscribeToDeviceRegisterInputEvent(DeviceId deviceId)
     _onDeviceExecuteChain.RemoveEntry(deviceId);
 }
 
-std::weak_ptr<std::function<void()>> DevicesManager::SubscribeToTriggerKeyHoldCommand(std::function<void()>&& action)
+std::function<void()>* DevicesManager::SubscribeToTriggerKeyHoldCommand(std::function<void()>&& action)
 {
     return _triggerKeyHoldCommandEvent.Subscribe(std::move(action));
 }
 
-void DevicesManager::UnsubscribeToTriggerKeyHoldCommand(std::weak_ptr<std::function<void()>>&& action)
+void DevicesManager::UnsubscribeToTriggerKeyHoldCommand(std::function<void()>* action)
 {
     _triggerKeyHoldCommandEvent.Unsubscribe(std::move(action));
 }

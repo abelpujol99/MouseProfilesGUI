@@ -1,5 +1,7 @@
 #include "Input/InputCommands.h"
 
+#include "Command/HoldCommand.h"
+#include "Command/ICommand.h"
 #include "Input/InputChain/InputChainStateCommands.h"
 
 InputCommands::InputCommands(InputChainStateCommands&& keyStateCommands) : _commandOnPress(std::move(keyStateCommands.onPress)),

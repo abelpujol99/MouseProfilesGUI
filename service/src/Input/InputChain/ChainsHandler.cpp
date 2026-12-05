@@ -4,6 +4,8 @@
 #include <linux/input-event-codes.h>
 
 #include "Event/InputEvent.h"
+#include "Input/InputHandler.h"
+#include "Input/InputChain/Node.h"
 
 ChainsHandler::ChainsHandler(ChainsHandler&& other) noexcept :
     _inputEventTrie(std::move(other._inputEventTrie)),

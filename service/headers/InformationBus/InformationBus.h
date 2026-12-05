@@ -7,7 +7,7 @@ class InformationBus
 {
     using TInformation = std::function<void(T)>;
 
-    using TInformationVector = std::vector<std::shared_ptr<TInformation>>;
+    using TInformationVector = std::vector<std::unique_ptr<TInformation>>;
     using TInformationVectorIterator = typename TInformationVector::iterator;
     using TInformationVectorConstIterator = typename TInformationVector::const_iterator;
 
@@ -18,8 +18,8 @@ public:
 
     void SendInformation(T value);
 
-    std::weak_ptr<TInformation> Subscribe(TInformation&& action);
-    void Unsubscribe(std::weak_ptr<TInformation>&& weakAction);
+    TInformation* Subscribe(TInformation&& action);
+    void Unsubscribe(TInformation*&& action);
     void UnsubscribeAll();
 
 private:
@@ -45,32 +45,35 @@ void InformationBus<T>::SendInformation(T value)
 }
 
 template <typename T>
-std::weak_ptr<typename InformationBus<T>::TInformation> InformationBus<T>::Subscribe(TInformation&& action)
+InformationBus<T>::TInformation* InformationBus<T>::Subscribe(TInformation&& action)
 {
-    std::shared_ptr<TInformation> sharedAction {std::make_shared<TInformation>(action)};
-    _senders.emplace_back(sharedAction);
-    return sharedAction;
+    std::unique_ptr<TInformation> uniqueAction {std::make_unique<TInformation>(action)};
+    TInformation* actionPointer {uniqueAction.get()};
+    _senders.push_back(std::move(uniqueAction));
+    return actionPointer;
 }
 
 template <typename T>
-void InformationBus<T>::Unsubscribe(std::weak_ptr<TInformation>&& weakAction)
+void InformationBus<T>::Unsubscribe(TInformation*&& action)
 {
-    if (const auto action {weakAction.lock()})
+    if (action == nullptr)
     {
-        TInformationVectorConstIterator itEnd {_senders.cend()};
+        return;
+    }
 
-        for (TInformationVectorIterator it {_senders.begin()}; it != itEnd;)
+    TInformationVectorConstIterator itEnd {_senders.cend()};
+
+    for (TInformationVectorIterator it {_senders.begin()}; it != itEnd;)
+    {
+        if (it->get() != action)
         {
-            if (*it != action)
-            {
-                ++it;
-                continue;
-            }
-
-            it = _senders.erase(it);
-
-            return;
+            ++it;
+            continue;
         }
+
+        it = _senders.erase(it);
+
+        return;
     }
 }
 

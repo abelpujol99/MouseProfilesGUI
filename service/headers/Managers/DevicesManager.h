@@ -4,7 +4,7 @@
 #include "Device/DeviceWrapper.h"
 #include "Notification/NotificationBus.h"
 #include "Trigger/TriggerBus.h"
-#include "Utilities/Defines/PlatformDefines.h"
+#include "../Utilities/Defines/PlatformDefines.h"
 
 class InputEventChain;
 class VirtualDeviceData;

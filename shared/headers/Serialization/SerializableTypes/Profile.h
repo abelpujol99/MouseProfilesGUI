@@ -1,11 +1,11 @@
 #pragma once
 #include <string>
 
-#include "Serialization/SubProfile.h"
+#include "Serialization/SerializableTypes/ProfileChain.h"
 
 struct Profile
 {
     std::string name;
     bool isCurrentProfile;
-    std::vector<SubProfile> subProfiles;
+    std::vector<ProfileChain> chains;
 };

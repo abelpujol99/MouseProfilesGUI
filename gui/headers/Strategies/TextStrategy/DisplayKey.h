@@ -16,6 +16,6 @@ public:
 
 private:
 
-    std::weak_ptr<std::function<void(const char*)>> _onKeyPressedAction;
+    std::function<void(const char*)>* _onKeyPressedAction {nullptr};
 
 };

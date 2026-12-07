@@ -24,12 +24,12 @@ EventManager& EventManager::GetInstance()
     return *_eventManagerInstance;
 }
 
-std::weak_ptr<std::function<void(std::vector<DeviceInfo>)>> EventManager::Subscribe(std::function<void(std::vector<DeviceInfo>)>&& action)
+std::function<void(std::vector<DeviceInfo>)>* EventManager::Subscribe(std::function<void(std::vector<DeviceInfo>)>&& action)
 {
     return _devices.Subscribe(std::move(action));
 }
 
-void EventManager::Unsubscribe(std::weak_ptr<std::function<void(std::vector<DeviceInfo>)>>&& action)
+void EventManager::Unsubscribe(std::function<void(std::vector<DeviceInfo>)>*&& action)
 {
     _devices.Unsubscribe(std::move(action));
 }

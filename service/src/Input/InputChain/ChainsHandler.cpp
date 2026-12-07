@@ -1,7 +1,6 @@
 #include "Input/InputChain/ChainsHandler.h"
 
 #include <ranges>
-#include <linux/input-event-codes.h>
 
 #include "Event/InputEvent.h"
 #include "Input/InputHandler.h"
@@ -131,7 +130,7 @@ bool ChainsHandler::HandleInputEvent(const InputEvent& inputEvent)
     bool isRelative;
 
 #ifdef __linux__
-
+#include <linux/input-event-codes.h>
     isRelative = inputEvent.type == EV_REL;
 
 #elif defined(__WIN32)

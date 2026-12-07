@@ -14,8 +14,8 @@ public:
     EventManager(EventManager&& other) = delete;
     EventManager& operator=(EventManager&& other) = delete;
 
-    std::weak_ptr<std::function<void(std::vector<DeviceInfo>)>> Subscribe(std::function<void(std::vector<DeviceInfo>)>&& action);
-    void Unsubscribe(std::weak_ptr<std::function<void(std::vector<DeviceInfo>)>>&& action);
+    std::function<void(std::vector<DeviceInfo>)>* Subscribe(std::function<void(std::vector<DeviceInfo>)>&& action);
+    void Unsubscribe(std::function<void(std::vector<DeviceInfo>)>*&& action);
 
     void UpdateDevices(std::vector<DeviceInfo>&& value);
 

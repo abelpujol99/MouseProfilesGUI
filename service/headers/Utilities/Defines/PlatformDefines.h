@@ -1,12 +1,10 @@
 #pragma once
 
 #ifdef __linux__
-#include <linux/uinput.h>
 #include "Device/VirtualDevice/LinuxVirtualDevice.h"
 #include "Device/Listener/LinuxListener.h"
 
     using PlatformVirtualDevice = LinuxVirtualDevice;
-    using PlatformDeviceData = uinput_setup;
     using PlatformListener = LinuxListener;
     using PlatformListenerData = std::string;
 #elif defined(__WIN32)

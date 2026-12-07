@@ -16,7 +16,7 @@ DeviceProfilesPresenter::DeviceProfilesPresenter() : _serviceModel(MVPManager::G
     {
         _deviceProfiles = std::move(deviceProfiles.profiles);
 
-        _deviceProfiles.emplace_back("+", false, std::vector<SubProfile>{});
+        _deviceProfiles.emplace_back("+", false, std::vector<ProfileChain>{});
 
         _recyclerViewPresenter.SetListLength(_deviceProfiles.size());
 
@@ -153,19 +153,19 @@ void DeviceProfilesPresenter::AddProfile() const
 
     profileName += std::to_string(_deviceProfiles.size());
 
-    Profile profile {profileName, false, std::vector<SubProfile>{}};
+    Profile profile {profileName, false, std::vector<ProfileChain>{}};
 
     _serviceModel.AddProfile(std::move(profile));
 }
 
-std::weak_ptr<std::function<void()>> DeviceProfilesPresenter::SubscribeToDeviceProfilesNotifications(
+std::function<void()>* DeviceProfilesPresenter::SubscribeToDeviceProfilesNotifications(
     DeviceProfilesNotifications devicesNotification, std::function<void()>&& action)
 {
     return _deviceProfilesNotifications.Subscribe(devicesNotification, std::move(action));
 }
 
 void DeviceProfilesPresenter::UnsubscribeToDeviceProfilesNotifications(DeviceProfilesNotifications devicesNotification,
-    std::weak_ptr<std::function<void()>>&& action)
+    std::function<void()>*&& action)
 {
     _deviceProfilesNotifications.Unsubscribe(devicesNotification, std::move(action));
 }

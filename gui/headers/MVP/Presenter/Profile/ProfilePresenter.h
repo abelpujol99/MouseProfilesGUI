@@ -20,67 +20,37 @@ public:
 
     [[nodiscard]] std::string GetTitle() const;
 
-#pragma region SubProfile List
+#pragma region InputChain List
 
-    void SetSubProfileRecyclerViewHeight(float recyclerViewHeight);
+    void SetInputChainsRecyclerViewHeight(float recyclerViewHeight);
 
-    void SetSubProfileViewsPerRow(uint8_t viewsPerRow);
+    void SetInputChainsViewsPerRow(uint8_t viewsPerRow);
 
-    void SetSubProfileItemHeight(float itemHeight);
+    void SetInputChainsItemHeight(float itemHeight);
 
-    void SetSubProfileRecycleViewVisibleItemsCount(uint8_t visibleItemsCount);
+    void SetInputChainsRecycleViewVisibleItemsCount(uint8_t visibleItemsCount);
 
-    void SetSubProfileRecyclerViewBufferRows(uint8_t bufferRows);
+    void SetInputChainsRecyclerViewBufferRows(uint8_t bufferRows);
 
-    void OnSubProfileScroll(float scrollValue);
+    void OnInputChainsScroll(float scrollValue);
 
-    [[nodiscard]] float GetSubProfileCurrentScroll() const;
+    [[nodiscard]] float GetInputChainsCurrentScroll() const;
 
-    [[nodiscard]] std::vector<ButtonInfo> GetSubProfileVisibleButtons() const;
+    [[nodiscard]] std::vector<ButtonInfo> GetInputChainsVisibleButtons() const;
 
-    [[nodiscard]] bool IsSubProfileFirstItemPresent() const;
+    [[nodiscard]] bool IsInputChainsFirstItemPresent() const;
 
-    [[nodiscard]] bool IsSubProfileLastItemPresent() const;
+    [[nodiscard]] bool IsInputChainsLastItemPresent() const;
 
-    void OnPressSubProfileRecycleViewButton(uint8_t index);
+    void OnPressInputChainsRecycleViewButton(uint8_t index);
 
-    void OnPressSubProfileDeleteButton(uint8_t index);
+    void OnPressInputChainsDeleteButton(uint8_t index);
 
-    void AddSubProfile() const;
-
-#pragma endregion
-
-#pragma region Input List
-
-    void SetInputRecyclerViewHeight(float recyclerViewHeight);
-
-    void SetInputViewsPerRow(uint8_t viewsPerRow);
-
-    void SetInputItemHeight(float itemHeight);
-
-    void SetInputRecycleViewVisibleItemsCount(uint8_t visibleItemsCount);
-
-    void SetInputRecyclerViewBufferRows(uint8_t bufferRows);
-
-    void OnInputScroll(float scrollValue);
-
-    [[nodiscard]] float GetInputCurrentScroll() const;
-
-    [[nodiscard]] std::vector<ButtonInfo> GetInputVisibleButtons() const;
-
-    [[nodiscard]] bool IsInputFirstItemPresent() const;
-
-    [[nodiscard]] bool IsInputLastItemPresent() const;
-
-    void OnPressInputRecycleViewButton(uint8_t index);
-
-    void OnPressInputDeleteButton(uint8_t index);
-
-    void AddCodeRemap() const;
+    void AddProfileChain() const;
 
 #pragma endregion
 
-#pragma region
+#pragma region Output List
 
     void SetSwitchToSubProfileRecyclerViewHeight(float recyclerViewHeight);
 
@@ -124,8 +94,8 @@ public:
 
     void OnPressShutdownApplicationButton();
 
-    std::weak_ptr<std::function<void()>> SubscribeToProfileNotifications(ProfileNotifications profileNotification, std::function<void()>&& action);
-    void UnsubscribeToProfileNotifications(ProfileNotifications profileNotification, std::weak_ptr<std::function<void()>>&& action);
+    std::function<void()>* SubscribeToProfileNotifications(ProfileNotifications profileNotification, std::function<void()>&& action);
+    void UnsubscribeToProfileNotifications(ProfileNotifications profileNotification, std::function<void()>*&& action);
 
 private:
 
@@ -141,9 +111,7 @@ private:
 
     Profile _profile;
 
-    SubProfile _subProfile;
-
-    CodeRemap _codeRemap;
+    ProfileChain _profileChain;
 
     NotificationBus<ProfileNotifications> _profileNotifications;
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Serialization/Devices.h"
+#include "../../../shared/headers/Serialization/SerializableTypes/Devices.h"
 
 class ApplicationManager
 {
@@ -49,5 +49,5 @@ private:
 
     Profile* _editingProfile {nullptr};
 
-    SubProfile* _editingSubProfile {nullptr};
+    ProfileChain* _editingSubProfile {nullptr};
 };

@@ -9,7 +9,7 @@ template<typename T>
 class SingleEventBus : public IEventBus
 {
     using TEventHandler = std::function<void(T)>;
-    using TEventList = std::vector<std::shared_ptr<TEventHandler>>;
+    using TEventList = std::vector<std::unique_ptr<TEventHandler>>;
     using TEventListIterator = typename TEventList::iterator;
     using TEventListConstIterator = typename TEventList::const_iterator;
 
@@ -26,8 +26,8 @@ public:
 
     void SendValue(T data);
 
-    std::weak_ptr<TEventHandler> Subscribe(TEventHandler action);
-    void Unsubscribe(const std::weak_ptr<TEventHandler>& weakAction);
+    TEventHandler* Subscribe(TEventHandler action);
+    void Unsubscribe(TEventHandler*&& action);
     void UnsubscribeAll() override;
 
 private:
@@ -70,29 +70,32 @@ void SingleEventBus<T>::SendValue(T data)
 }
 
 template <typename T>
-std::weak_ptr<typename SingleEventBus<T>::TEventHandler> SingleEventBus<T>::Subscribe(TEventHandler action)
+SingleEventBus<T>::TEventHandler* SingleEventBus<T>::Subscribe(TEventHandler action)
 {
-    std::shared_ptr<TEventHandler> sharedAction {std::make_shared<TEventHandler>(action)};
-    _events.push_back(sharedAction);
-    return sharedAction;
+    std::unique_ptr<TEventHandler> uniqueAction {std::make_unique<TEventHandler>(action)};
+    TEventHandler* actionPointer {uniqueAction.get()};
+    _events.push_back(std::move(uniqueAction));
+    return actionPointer;
 }
 
 template <typename T>
-void SingleEventBus<T>::Unsubscribe(const std::weak_ptr<TEventHandler>& weakAction)
+void SingleEventBus<T>::Unsubscribe(TEventHandler*&& action)
 {
-    if (const auto action {weakAction.lock()})
+    if (action == nullptr)
     {
-        TEventListConstIterator itEnd {_events.cend()};
+        return;
+    }
 
-        for (TEventListIterator it {_events.begin()}; it != itEnd; ++it)
+    TEventListConstIterator itEnd {_events.cend()};
+
+    for (TEventListIterator it {_events.begin()}; it != itEnd; ++it)
+    {
+        if (it->get() != action)
         {
-            if (*it != action)
-            {
-                continue;
-            }
-            _events.erase(it);
-            return;
+            continue;
         }
+        _events.erase(it);
+        return;
     }
 }
 

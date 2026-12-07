@@ -3,7 +3,7 @@
 #include <memory>
 #include <fstream>
 
-#include "Serialization/Devices.h"
+#include "SerializableTypes/Devices.h"
 
 class SerializationManager
 {
@@ -20,7 +20,7 @@ public:
 
     void SerializeDevices(Devices devices);
 
-    [[nodiscard]] Devices DeserializeDevicesProfiles();
+    [[nodiscard]] Devices DeserializeDevices();
 
 private:
 
@@ -32,13 +32,11 @@ private:
 
     void SerializeProfile(Profile profile, std::ofstream& file);
 
-    void SerializeSubProfile(SubProfile subProfile, std::ofstream& file);
+    void SerializeProfileChain(ProfileChain profileChain, std::ofstream& file);
 
-    void SerializeCodeRemap(CodeRemap codeRemap, std::ofstream& file);
+    void SerializeCodeValue(CodeValue codeValue, std::ofstream& file);
 
     void SerializeEmitInputEventCommand(std::vector<InputEvent> inputEvents, std::ofstream& file);
-
-    void SerializeSwitchToSubProfileCommand(uint8_t subProfileIndex, std::ofstream& file);
 
     void SerializeInputEvent(InputEvent inputEvent, std::ofstream& file);
 
@@ -55,13 +53,13 @@ private:
 
     [[nodiscard]] Profile DeserializeProfile(std::ifstream& file);
 
-    [[nodiscard]] SubProfile DeserializeSubProfile(std::ifstream& file);
+    [[nodiscard]] ProfileChain DeserializeProfileChain(std::ifstream& file);
 
-    [[nodiscard]] CodeRemap DeserializeCodeRemap(std::ifstream& file);
+    [[nodiscard]] std::vector<CodeValue> DeserializeCodeValueChain(std::ifstream& file);
+
+    [[nodiscard]] CodeValue DeserializeCodeValue(std::ifstream& file);
 
     [[nodiscard]] std::vector<InputEvent> DeserializeEmitInputEventCommand(std::ifstream& file);
-
-    [[nodiscard]] uint8_t DeserializeSwitchToSubProfileCommand(std::ifstream& file);
 
     [[nodiscard]] InputEvent DeserializeInputEvent(std::ifstream& file);
 

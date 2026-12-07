@@ -72,12 +72,12 @@ void WindowManager::RenderWindow()
     _sizeObserver.SetValue({displayWidth, displayHeight});
 }
 
-std::weak_ptr<std::function<void(WindowSize)>> WindowManager::SubscribeToSizeObserver(std::function<void(WindowSize)>&& action)
+std::function<void(WindowSize)>* WindowManager::SubscribeToSizeObserver(std::function<void(WindowSize)>&& action)
 {
     return _sizeObserver.Subscribe(std::move(action));
 }
 
-void WindowManager::UnsubscribeToSizeObserver(std::weak_ptr<std::function<void(WindowSize)>>&& weakAction)
+void WindowManager::UnsubscribeToSizeObserver(std::function<void(WindowSize)>*&& weakAction)
 {
     _sizeObserver.Unsubscribe(std::move(weakAction));
 }

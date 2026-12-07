@@ -1,5 +1,7 @@
 #include "MVP/Model/ServiceModel.h"
 
+#include <linux/input-event-codes.h>
+
 #include "Strategies/ReadDevicesStrategy/ReadLinuxDevices.h"
 
 ServiceModel::ServiceModel() : _readDevices(std::make_unique<ReadLinuxDevices>())
@@ -14,23 +16,24 @@ void ServiceModel::RetrieveDeviceProfiles(std::string deviceName)
 {
     //TODO RETRIEVE PROFILES FROM GIVEN DEVICE
 
-    std::vector<EmitData> emitsData;
+    std::vector<CodeValue> codeValueChain{{BTN_EXTRA, 1}, {BTN_LEFT, 1}};
 
-    emitsData.emplace_back(EmitData{MOUSE, {0, 256, 1}});
+    //codeValueChain
 
-    CodeRemap codeRemap {32, CommandType::SWITCH_TO_SUB_PROFILE, emitsData, 1};
+    std::vector<InputEvent> inputEvents{{0, 256, 1}};
 
-    SubProfile subProfile;
+    ProfileChain profileChain{
+        .codeValueChain = std::move(codeValueChain),
+        .commandType = CommandType::EMIT_INPUT,
+        .inputEvents = std::move(inputEvents)
+    };
 
-    subProfile.codesRemaps.push_back(codeRemap);
-
-    Profile profile;
-
-    profile.name = "Profile 1";
-
-    profile.isCurrentProfile = false;
-
-    profile.subProfiles.push_back(subProfile);
+    const Profile profile
+    {
+        .name = "Profile 1",
+        .isCurrentProfile = false,
+        .chains = {std::move(profileChain)}
+    };
 
     _deviceProfiles.profiles.push_back(profile);
 
@@ -51,90 +54,65 @@ void ServiceModel::RefreshProfile(uint8_t profileIndex)
     _profileNameEvent.SendValue(_deviceProfiles.profiles.at(profileIndex).name);
 }
 
-void ServiceModel::AddSubProfile(uint8_t profileIndex, SubProfile&& subProfile)
+void ServiceModel::AddProfileChain(uint8_t profileIndex, ProfileChain&& profileChain)
 {
     Profile& profile {_deviceProfiles.profiles.at(profileIndex)};
 
-    profile.subProfiles.push_back(std::move(subProfile));
+    profile.chains.push_back(std::move(profileChain));
 
     _profileEvent.SendValue(profile);
 }
 
-void ServiceModel::RefreshSubProfile(uint8_t profileIndex, uint8_t subProfileIndex)
-{
-    _subProfileEvent.SendValue(_deviceProfiles.profiles.at(profileIndex).subProfiles.at(subProfileIndex));
-}
-
-void ServiceModel::AddCodeRemap(uint8_t profileIndex, uint8_t subProfileIndex, CodeRemap&& codeRemap)
-{
-    SubProfile& subProfile {_deviceProfiles.profiles.at(profileIndex).subProfiles.at(subProfileIndex)};
-
-    subProfile.codesRemaps.push_back(std::move(codeRemap));
-
-    _subProfileEvent.SendValue(subProfile);
-}
-
-std::weak_ptr<std::function<void(std::vector<DeviceInfo>)>> ServiceModel::SubscribeToDevices(
+std::function<void(std::vector<DeviceInfo>)>* ServiceModel::SubscribeToDevices(
     std::function<void(std::vector<DeviceInfo>)>&& action)
 {
     return _devices.Subscribe(std::move(action));
 }
 
-void ServiceModel::UnsubscribeFromDevices(std::weak_ptr<std::function<void(std::vector<DeviceInfo>)>>&& action)
+void ServiceModel::UnsubscribeFromDevices(std::function<void(std::vector<DeviceInfo>)>*&& action)
 {
     _devices.Unsubscribe(std::move(action));
 }
 
-std::weak_ptr<std::function<void(DeviceProfiles)>> ServiceModel::SubscribeToDeviceProfiles(
+std::function<void(DeviceProfiles)>* ServiceModel::SubscribeToDeviceProfiles(
     std::function<void(DeviceProfiles)>&& action)
 {
     return _deviceProfilesEvent.Subscribe(std::move(action));
 }
 
-void ServiceModel::UnsubscribeFromDeviceProfiles(std::weak_ptr<std::function<void(DeviceProfiles)>>&& action)
+void ServiceModel::UnsubscribeFromDeviceProfiles(std::function<void(DeviceProfiles)>*&& action)
 {
     _deviceProfilesEvent.Unsubscribe(std::move(action));
 }
 
-std::weak_ptr<std::function<void(Profile)>> ServiceModel::SubscribeToProfile(std::function<void(Profile)>&& action)
+std::function<void(Profile)>* ServiceModel::SubscribeToProfile(std::function<void(Profile)>&& action)
 {
     return _profileEvent.Subscribe(std::move(action));
 }
 
-void ServiceModel::UnsubscribeFromProfile(std::weak_ptr<std::function<void(Profile)>>&& action)
+void ServiceModel::UnsubscribeFromProfile(std::function<void(Profile)>*&& action)
 {
     _profileEvent.Unsubscribe(std::move(action));
 }
 
-std::weak_ptr<std::function<void(std::string)>> ServiceModel::SubscribeToProfileName(
+std::function<void(std::string)>* ServiceModel::SubscribeToProfileName(
     std::function<void(std::string)>&& action)
 {
     return _profileNameEvent.Subscribe(std::move(action));
 }
 
-void ServiceModel::UnsubscribeFromProfileName(std::weak_ptr<std::function<void(std::string)>>&& action)
+void ServiceModel::UnsubscribeFromProfileName(std::function<void(std::string)>*&& action)
 {
     _profileNameEvent.Unsubscribe(std::move(action));
 }
 
-std::weak_ptr<std::function<void(SubProfile)>> ServiceModel::SubscribeToSubProfile(
-    std::function<void(SubProfile)>&& action)
+std::function<void(ProfileChain)>* ServiceModel::SubscribeToProfileChain(
+    std::function<void(ProfileChain)>&& action)
 {
-    return _subProfileEvent.Subscribe(std::move(action));
+    return _profileChainEvent.Subscribe(std::move(action));
 }
 
-void ServiceModel::UnsubscribeFromSubProfile(std::weak_ptr<std::function<void(SubProfile)>>&& action)
+void ServiceModel::UnsubscribeFromProfileChain(std::function<void(ProfileChain)>*&& action)
 {
-    _subProfileEvent.Unsubscribe(std::move(action));
-}
-
-std::weak_ptr<std::function<void(CodeRemap)>> ServiceModel::SubscribeToCodeRemap(
-    std::function<void(CodeRemap)>&& action)
-{
-    return _codeRemapEvent.Subscribe(std::move(action));
-}
-
-void ServiceModel::UnsubscribeFromCodeRemap(std::weak_ptr<std::function<void(CodeRemap)>>&& action)
-{
-    _codeRemapEvent.Unsubscribe(std::move(action));
+    _profileChainEvent.Unsubscribe(std::move(action));
 }

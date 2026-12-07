@@ -104,14 +104,14 @@ void DevicesPresenter::OnPressRecycleViewButton(uint8_t index) const
     DrawManager::GetInstance().EnableDeviceProfilesView(_devices.at(index).name);
 }
 
-std::weak_ptr<std::function<void()>> DevicesPresenter::SubscribeToDevicesNotifications(
+std::function<void()>* DevicesPresenter::SubscribeToDevicesNotifications(
     DevicesNotifications devicesNotification, std::function<void()>&& action)
 {
     return _devicesNotifications.Subscribe(devicesNotification, std::move(action));
 }
 
 void DevicesPresenter::UnsubscribeToDevicesNotifications(DevicesNotifications devicesNotification,
-    std::weak_ptr<std::function<void()>>&& action)
+    std::function<void()>*&& action)
 {
     _devicesNotifications.Unsubscribe(devicesNotification, std::move(action));
 }

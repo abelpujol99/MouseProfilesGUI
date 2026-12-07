@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Serialization/DeviceProfiles.h"
+#include "Serialization/SerializableTypes/DeviceProfiles.h"
 #include "Strategies/ReadDevicesStrategy/IReadDevicesStrategy.h"
 #include "Utilities/Event/SingleEventBus.h"
 #include "Utilities/Structs/DeviceInfo.h"
@@ -19,29 +19,22 @@ public:
 
     void RefreshProfile(uint8_t profileIndex);
 
-    void AddSubProfile(uint8_t profileIndex, SubProfile&& subProfile);
+    void AddProfileChain(uint8_t profileIndex, ProfileChain&& profileChain);
 
-    void RefreshSubProfile(uint8_t profileIndex, uint8_t subProfileIndex);
+    std::function<void(std::vector<DeviceInfo>)>* SubscribeToDevices(std::function<void(std::vector<DeviceInfo>)>&& action);
+    void UnsubscribeFromDevices(std::function<void(std::vector<DeviceInfo>)>*&& action);
 
-    void AddCodeRemap(uint8_t profileIndex, uint8_t subProfileIndex, CodeRemap&& codeRemap);
+    std::function<void(DeviceProfiles)>* SubscribeToDeviceProfiles(std::function<void(DeviceProfiles)>&& action);
+    void UnsubscribeFromDeviceProfiles(std::function<void(DeviceProfiles)>*&& action);
 
-    std::weak_ptr<std::function<void(std::vector<DeviceInfo>)>> SubscribeToDevices(std::function<void(std::vector<DeviceInfo>)>&& action);
-    void UnsubscribeFromDevices(std::weak_ptr<std::function<void(std::vector<DeviceInfo>)>>&& action);
+    std::function<void(Profile)>* SubscribeToProfile(std::function<void(Profile)>&& action);
+    void UnsubscribeFromProfile(std::function<void(Profile)>*&& action);
 
-    std::weak_ptr<std::function<void(DeviceProfiles)>> SubscribeToDeviceProfiles(std::function<void(DeviceProfiles)>&& action);
-    void UnsubscribeFromDeviceProfiles(std::weak_ptr<std::function<void(DeviceProfiles)>>&& action);
+    std::function<void(std::string)>* SubscribeToProfileName(std::function<void(std::string)>&& action);
+    void UnsubscribeFromProfileName(std::function<void(std::string)>*&& action);
 
-    std::weak_ptr<std::function<void(Profile)>> SubscribeToProfile(std::function<void(Profile)>&& action);
-    void UnsubscribeFromProfile(std::weak_ptr<std::function<void(Profile)>>&& action);
-
-    std::weak_ptr<std::function<void(std::string)>> SubscribeToProfileName(std::function<void(std::string)>&& action);
-    void UnsubscribeFromProfileName(std::weak_ptr<std::function<void(std::string)>>&& action);
-
-    std::weak_ptr<std::function<void(SubProfile)>> SubscribeToSubProfile(std::function<void(SubProfile)>&& action);
-    void UnsubscribeFromSubProfile(std::weak_ptr<std::function<void(SubProfile)>>&& action);
-
-    std::weak_ptr<std::function<void(CodeRemap)>> SubscribeToCodeRemap(std::function<void(CodeRemap)>&& action);
-    void UnsubscribeFromCodeRemap(std::weak_ptr<std::function<void(CodeRemap)>>&& action);
+    std::function<void(ProfileChain)>* SubscribeToProfileChain(std::function<void(ProfileChain)>&& action);
+    void UnsubscribeFromProfileChain(std::function<void(ProfileChain)>*&& action);
 
 
 private:
@@ -58,7 +51,5 @@ private:
 
     SingleEventBus<std::string> _profileNameEvent;
 
-    SingleEventBus<SubProfile> _subProfileEvent;
-
-    SingleEventBus<CodeRemap> _codeRemapEvent;
+    SingleEventBus<ProfileChain> _profileChainEvent;
 };

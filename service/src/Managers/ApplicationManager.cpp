@@ -1,9 +1,9 @@
 #include "Managers/ApplicationManager.h"
 
-#include "Managers/SerializationManager.h"
+#include "../../../shared/headers/Serialization/SerializationManager.h"
 #include "Managers/DevicesManager.h"
 
-ApplicationManager::ApplicationManager() : _devices(SerializationManager::GetInstance().DeserializeDevicesProfiles())
+ApplicationManager::ApplicationManager() : _devices(SerializationManager::GetInstance().DeserializeDevices())
 {}
 
 ApplicationManager& ApplicationManager::GetInstance()

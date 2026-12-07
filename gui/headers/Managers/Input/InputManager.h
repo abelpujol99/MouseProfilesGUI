@@ -22,11 +22,11 @@ public:
 
     void Start();
 
-    std::weak_ptr<std::function<void(const char*)>> SubscribeToKeyPressed(std::function<void(const char*)>&& action);
-    void UnsubscribeToKeyPressed(std::weak_ptr<std::function<void(const char*)>>&& action);
+    std::function<void(const char*)>* SubscribeToKeyPressed(std::function<void(const char*)>&& action);
+    void UnsubscribeToKeyPressed(std::function<void(const char*)>*&& action);
 
-    std::weak_ptr<std::function<void(std::string)>> SubscribeToCharPressed(std::function<void(std::string)>&& action);
-    void UnsubscribeToCharPressed(std::weak_ptr<std::function<void(std::string)>>&& action);
+    std::function<void(std::string)>* SubscribeToCharPressed(std::function<void(std::string)>&& action);
+    void UnsubscribeToCharPressed(std::function<void(std::string)>*&& action);
 
     [[nodiscard]] ImVec2 GetMousePosition() const;
 

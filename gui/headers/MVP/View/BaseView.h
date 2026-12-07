@@ -30,7 +30,7 @@ private:
 
     void UpdateRectDrawables() const;
 
-    std::weak_ptr<std::function<void(WindowSize)>> _onSizeChangeWeakAction;
+    std::function<void(WindowSize)>* _onSizeChangeWeakAction {nullptr};
 
     std::forward_list<std::unique_ptr<RectDrawable>> _rectDrawables;
 };

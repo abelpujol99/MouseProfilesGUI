@@ -47,14 +47,14 @@ void ApplicationManager::OnLoseFocus()
     _applicationNotification.TriggerNotification(ApplicationNotifications::LOSE_FOCUS);
 }
 
-std::weak_ptr<std::function<void()>> ApplicationManager::SubscribeToApplicationNotification(
+std::function<void()>* ApplicationManager::SubscribeToApplicationNotification(
     ApplicationNotifications applicationNotification, std::function<void()>&& action)
 {
     return _applicationNotification.Subscribe(applicationNotification, std::move(action));
 }
 
 void ApplicationManager::UnsubscribeToApplicationNotification(ApplicationNotifications applicationNotification,
-    std::weak_ptr<std::function<void()>>&& action)
+    std::function<void()>*&& action)
 {
     _applicationNotification.Unsubscribe(applicationNotification, std::move(action));
 }

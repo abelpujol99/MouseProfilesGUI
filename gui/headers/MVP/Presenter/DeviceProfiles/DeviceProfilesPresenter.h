@@ -50,8 +50,8 @@ public:
 
     void AddProfile() const;
 
-    std::weak_ptr<std::function<void()>> SubscribeToDeviceProfilesNotifications(DeviceProfilesNotifications devicesNotification, std::function<void()>&& action);
-    void UnsubscribeToDeviceProfilesNotifications(DeviceProfilesNotifications devicesNotification, std::weak_ptr<std::function<void()>>&& action);
+    std::function<void()>* SubscribeToDeviceProfilesNotifications(DeviceProfilesNotifications devicesNotification, std::function<void()>&& action);
+    void UnsubscribeToDeviceProfilesNotifications(DeviceProfilesNotifications devicesNotification, std::function<void()>*&& action);
 
 private:
 

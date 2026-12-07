@@ -21,5 +21,5 @@ private:
 
     std::map<std::string, std::function<void()>> _charPressedActions;
 
-    std::weak_ptr<std::function<void(std::string)>> _onCharPressedAction;
+    std::function<void(std::string)>* _onCharPressedAction;
 };

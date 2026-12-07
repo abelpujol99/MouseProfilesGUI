@@ -40,8 +40,8 @@ public:
 
     void OnPressRecycleViewButton(uint8_t index) const;
 
-    std::weak_ptr<std::function<void()>> SubscribeToDevicesNotifications(DevicesNotifications devicesNotification, std::function<void()>&& action);
-    void UnsubscribeToDevicesNotifications(DevicesNotifications devicesNotification, std::weak_ptr<std::function<void()>>&& action);
+    std::function<void()>* SubscribeToDevicesNotifications(DevicesNotifications devicesNotification, std::function<void()>&& action);
+    void UnsubscribeToDevicesNotifications(DevicesNotifications devicesNotification, std::function<void()>*&& action);
 
 private:
 

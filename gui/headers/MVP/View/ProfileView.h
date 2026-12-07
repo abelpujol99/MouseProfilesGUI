@@ -30,8 +30,6 @@ private:
 
     void OnTitleUpdate() const;
 
-    void OnSubProfileScrollUpdate() const;
-
     void OnInputScrollUpdate() const;
 
     std::unique_ptr<ProfilePresenter> _presenter;
@@ -46,21 +44,13 @@ private:
 
     std::unique_ptr<Button> _profileLinkButton;
 
-    std::unique_ptr<Text> _subProfileTitle;
-
-    std::unique_ptr<RecycleView> _subProfileRecycleView;
-
     std::unique_ptr<Text> _inputTitle;
 
     std::unique_ptr<RecycleView> _inputRecycleView;
 
     std::unique_ptr<Text> _outputTitle;
 
-    std::unique_ptr<Button> _emitInputEventCommandButton;
-
     std::unique_ptr<Button> _macroCommandButton;
-
-    std::unique_ptr<Button> _switchToSubProfileCommandButton;
 
     std::unique_ptr<Button> _shutdownApplicationCommandButton;
 
@@ -68,30 +58,16 @@ private:
 
     std::unique_ptr<TextBox<DisplayKey>> _inputDisplayTextBox;
 
-    std::unique_ptr<RecycleView> _switchToSubProfileRecycleView;
-
 
     std::unique_ptr<Rectangle<DrawEmptyRectangle>> _templateContainerRectangle;
-
-    std::unique_ptr<Button> _templateSubProfileEditButton;
-
-    std::unique_ptr<Button> _templateSubProfileDeleteButton;
 
     std::unique_ptr<Button> _templateInputEditButton;
 
     std::unique_ptr<Button> _templateInputDeleteButton;
 
-    std::unique_ptr<Button> _templateSwitchToSubProfileButton;
-
     std::vector<std::unique_ptr<Rectangle<DrawEmptyRectangle>>> _containerRectangles{};
-
-    std::vector<std::unique_ptr<Button>> _subProfileEditButtons{};
-
-    std::vector<std::unique_ptr<Button>> _subProfileDeleteButtons{};
 
     std::vector<std::unique_ptr<Button>> _inputEditButtons{};
 
     std::vector<std::unique_ptr<Button>> _inputDeleteButtons{};
-
-    std::vector<std::unique_ptr<Button>> _switchToSubProfileListButtons{};
 };

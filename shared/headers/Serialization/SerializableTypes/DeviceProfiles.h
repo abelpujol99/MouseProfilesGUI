@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Serialization/Profile.h"
+#include "Serialization/SerializableTypes/Profile.h"
 
 struct DeviceProfiles
 {

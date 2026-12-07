@@ -1,4 +1,4 @@
-#include "Managers/SerializationManager.h"
+#include "Serialization/SerializationManager.h"
 
 #include <filesystem>
 
@@ -66,33 +66,37 @@ void SerializationManager::SerializeProfile(Profile profile, std::ofstream& file
 {
     SerializeString(profile.name, file);
     SerializePrimitiveType<bool>(profile.isCurrentProfile, file);
-    SerializePrimitiveType<size_t>(profile.subProfiles.size(), file);
+    SerializePrimitiveType<size_t>(profile.chains.size(), file);
 
-    for (auto&& subProfile : profile.subProfiles)
+    for (auto&& profileChain : profile.chains)
     {
-        SerializeSubProfile(subProfile, file);
+        SerializeProfileChain(profileChain, file);
     }
 }
 
-void SerializationManager::SerializeSubProfile(SubProfile subProfile, std::ofstream& file)
+void SerializationManager::SerializeProfileChain(ProfileChain profileChain, std::ofstream& file)
 {
-    SerializePrimitiveType<size_t>(subProfile.codesRemaps.size(), file);
+    SerializePrimitiveType<size_t>(profileChain.codeValueChain.size(), file);
 
-    for (auto&& codeRemap : subProfile.codesRemaps)
+    for (auto&& codeValue : profileChain.codeValueChain)
     {
-        SerializeCodeRemap(codeRemap, file);
+        SerializeCodeValue(codeValue, file);
     }
+
+    SerializePrimitiveType<CommandType>(profileChain.commandType, file);
+
+    if (profileChain.commandType != CommandType::EMIT_INPUT)
+    {
+        return;
+    }
+
+    SerializeEmitInputEventCommand(profileChain.inputEvents, file);
 }
 
-void SerializationManager::SerializeCodeRemap(CodeRemap codeRemap, std::ofstream& file)
+void SerializationManager::SerializeCodeValue(CodeValue codeValue, std::ofstream& file)
 {
-    SerializePrimitiveType<Code>(codeRemap.code, file);
-    SerializePrimitiveType<CommandType>(codeRemap.commandType, file);
-
-    if (codeRemap.commandType == CommandType::EMIT_INPUT)
-    {
-        SerializeEmitInputEventCommand(codeRemap.inputEvents, file);
-    }
+    SerializePrimitiveType<Code>(codeValue.code, file);
+    SerializePrimitiveType<int>(codeValue.value, file);
 }
 
 void SerializationManager::SerializeEmitInputEventCommand(std::vector<InputEvent> inputEvents, std::ofstream& file)
@@ -103,11 +107,6 @@ void SerializationManager::SerializeEmitInputEventCommand(std::vector<InputEvent
     {
         SerializeInputEvent(inputEvent, file);
     }
-}
-
-void SerializationManager::SerializeSwitchToSubProfileCommand(uint8_t subProfileIndex, std::ofstream& file)
-{
-    SerializePrimitiveType<uint8_t>(subProfileIndex, file);
 }
 
 void SerializationManager::SerializeInputEvent(InputEvent inputEvent, std::ofstream& file)
@@ -129,7 +128,7 @@ void SerializationManager::SerializeString(const std::string& string, std::ofstr
 
 #pragma region Deserialization
 
-Devices SerializationManager::DeserializeDevicesProfiles()
+Devices SerializationManager::DeserializeDevices()
 {
     const std::filesystem::path resourceDir {RESOURCE_DIR};
 
@@ -148,11 +147,7 @@ Devices SerializationManager::DeserializeDevicesProfiles()
 
     for (size_t i{0}; i < devicesCount; ++i)
     {
-        std::string deviceName {DeserializeString(file)};
-
-        DeviceProfiles deviceProfiles {DeserializeDeviceProfiles(file)};
-
-        devices.devicesProfiles.emplace(deviceName, deviceProfiles);
+        devices.devicesProfiles.emplace(DeserializeString(file), DeserializeDeviceProfiles(file));
     }
 
     file.close();
@@ -162,86 +157,89 @@ Devices SerializationManager::DeserializeDevicesProfiles()
 
 DeviceProfiles SerializationManager::DeserializeDeviceProfiles(std::ifstream& file)
 {
-    DeviceProfiles deviceProfiles{};
+    std::vector<Profile> profiles(DeserializePrimitiveType<size_t>(file));
 
-    size_t profilesCount {DeserializePrimitiveType<size_t>(file)};
-
-    for (size_t j{0}; j < profilesCount; ++j)
+    for (size_t i{0}; i < profiles.size(); ++i)
     {
-        Profile profile {DeserializeProfile(file)};
-
-        deviceProfiles.profiles.push_back(profile);
+        profiles.at(i) = DeserializeProfile(file);
     }
+
+    DeviceProfiles deviceProfiles{
+        .profiles = std::move(profiles)
+    };
 
     return deviceProfiles;
 }
 
 Profile SerializationManager::DeserializeProfile(std::ifstream& file)
 {
-    Profile profile{};
+    std::string name {DeserializeString(file)};
+    bool isCurrentProfile {DeserializePrimitiveType<bool>(file)};
+    std::vector<ProfileChain> profileChains(DeserializePrimitiveType<size_t>(file));
 
-    profile.name = DeserializeString(file);
-    profile.isCurrentProfile = DeserializePrimitiveType<bool>(file);
-    size_t subProfilesCount {DeserializePrimitiveType<size_t>(file)};
-
-    for (size_t i{0}; i < subProfilesCount; ++i)
+    for (size_t i{0}; i < profileChains.size(); ++i)
     {
-        profile.subProfiles.push_back(DeserializeSubProfile(file));
+        profileChains.at(i) = DeserializeProfileChain(file);
     }
+
+    Profile profile{
+        .name = std::move(name),
+        .isCurrentProfile = std::move(isCurrentProfile),
+        .chains = std::move(profileChains)
+    };
 
     return profile;
 }
 
-SubProfile SerializationManager::DeserializeSubProfile(std::ifstream& file)
+ProfileChain SerializationManager::DeserializeProfileChain(std::ifstream& file)
 {
-    SubProfile subProfile{};
+    std::vector<CodeValue> codeValueChain {DeserializeCodeValueChain(file)};
 
-    size_t codesRemapsCount {DeserializePrimitiveType<size_t>(file)};
+    CommandType commandType {DeserializePrimitiveType<CommandType>(file)};
 
-    for (size_t i{0}; i < codesRemapsCount; ++i)
+    std::vector<InputEvent> inputEvents;
+
+    if (commandType == CommandType::EMIT_INPUT)
     {
-        CodeRemap codeRemap {DeserializeCodeRemap(file)};
-
-        subProfile.codesRemaps.push_back(codeRemap);
+        inputEvents = DeserializeEmitInputEventCommand(file);
     }
 
-    return subProfile;
+    ProfileChain profileChain{
+        .codeValueChain = std::move(codeValueChain),
+        .commandType = std::move(commandType),
+        .inputEvents = std::move(inputEvents)
+    };
+
+    return profileChain;
 }
 
-CodeRemap SerializationManager::DeserializeCodeRemap(std::ifstream& file)
+std::vector<CodeValue> SerializationManager::DeserializeCodeValueChain(std::ifstream& file)
 {
-    CodeRemap codeRemap{};
+    std::vector<CodeValue> codeValueChain(DeserializePrimitiveType<size_t>(file));
 
-    codeRemap.code = DeserializePrimitiveType<Code>(file);
-    codeRemap.commandType = DeserializePrimitiveType<CommandType>(file);
-
-    if (codeRemap.commandType == CommandType::EMIT_INPUT)
+    for (size_t i{0}; i < codeValueChain.size(); ++i)
     {
-        codeRemap.inputEvents = DeserializeEmitInputEventCommand(file);
+        codeValueChain.at(i) = (DeserializeCodeValue(file));
     }
 
-    return codeRemap;
+    return codeValueChain;
+}
+
+CodeValue SerializationManager::DeserializeCodeValue(std::ifstream& file)
+{
+    return {DeserializePrimitiveType<Code>(file), DeserializePrimitiveType<int>(file)};
 }
 
 std::vector<InputEvent> SerializationManager::DeserializeEmitInputEventCommand(std::ifstream& file)
 {
-    std::vector<InputEvent> inputEvents{};
+    std::vector<InputEvent> inputEvents(DeserializePrimitiveType<size_t>(file));
 
-    size_t emitsDataCount {DeserializePrimitiveType<size_t>(file)};
-
-    inputEvents.reserve(emitsDataCount);
-
-    for (size_t i{0}; i < emitsDataCount; ++i)
+    for (size_t i{0}; i < inputEvents.size(); ++i)
     {
         inputEvents.at(i) = DeserializeInputEvent(file);
     }
 
     return inputEvents;
-}
-
-uint8_t SerializationManager::DeserializeSwitchToSubProfileCommand(std::ifstream& file)
-{
-    return DeserializePrimitiveType<uint8_t>(file);
 }
 
 InputEvent SerializationManager::DeserializeInputEvent(std::ifstream& file)

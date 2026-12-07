@@ -56,24 +56,24 @@ void InputManager::Start()
     _waylandContext = GLFWManager::GetWaylandContext(&_registryListener);
 }
 
-std::weak_ptr<std::function<void(const char*)>> InputManager::SubscribeToKeyPressed(
+std::function<void(const char*)>* InputManager::SubscribeToKeyPressed(
     std::function<void(const char*)>&& action)
 {
     return _keyPressed.Subscribe(std::move(action));
 }
 
-void InputManager::UnsubscribeToKeyPressed(std::weak_ptr<std::function<void(const char*)>>&& action)
+void InputManager::UnsubscribeToKeyPressed(std::function<void(const char*)>*&& action)
 {
     _keyPressed.Unsubscribe(std::move(action));
 }
 
-std::weak_ptr<std::function<void(std::string)>> InputManager::SubscribeToCharPressed(
+std::function<void(std::string)>* InputManager::SubscribeToCharPressed(
     std::function<void(std::string)>&& action)
 {
     return _charPressed.Subscribe(std::move(action));
 }
 
-void InputManager::UnsubscribeToCharPressed(std::weak_ptr<std::function<void(std::string)>>&& action)
+void InputManager::UnsubscribeToCharPressed(std::function<void(std::string)>*&& action)
 {
     _charPressed.Unsubscribe(std::move(action));
 }

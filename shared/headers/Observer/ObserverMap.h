@@ -161,10 +161,5 @@ void ObserverMap<TKey, TValue>::UnsubscribeAllKey(TKey key)
 template <typename TKey, typename TValue>
 void ObserverMap<TKey, TValue>::UnsubscribeAll()
 {
-	TEventMapConstIterator itMapEnd {_events.cend()};
-
-	for (TEventMapIterator itMap {_events.begin()}; itMap != itMapEnd; ++itMap)
-	{
-		UnsubscribeAllKey(itMap->first);
-	}
+	_events.clear();
 }

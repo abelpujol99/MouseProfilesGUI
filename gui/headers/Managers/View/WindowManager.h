@@ -25,7 +25,7 @@ public:
     void Update();
 
     std::function<void(WindowSize)>* SubscribeToSizeObserver(std::function<void(WindowSize)>&& action);
-    void UnsubscribeToSizeObserver(std::function<void(WindowSize)>*&& weakAction);
+    void UnsubscribeToSizeObserver(std::function<void(WindowSize)>*&& action);
 
 private:
 

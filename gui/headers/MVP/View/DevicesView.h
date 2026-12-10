@@ -10,7 +10,7 @@ class DevicesView : public BaseView
 {
 public:
 
-    DevicesView(bool isHidden);
+    DevicesView();
 
     ~DevicesView() override = default;
 

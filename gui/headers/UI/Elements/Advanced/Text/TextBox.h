@@ -2,19 +2,20 @@
 #include <utility>
 
 #include "Utilities/Concepts/DerivedFromBaseProcessDataStrategy.h"
-#include "UI/Helpers/ISelectable.h"
+#include "UI/Interactions/ISelectable.h"
 
 #include "UI/Elements/Intermediate/Rectangle.h"
-#include "../../Intermediate/Text.h"
+#include "UI/Elements/Intermediate/Text.h"
 #include "Managers/Gestures/SelectableManager.h"
 #include "Strategies/DrawStrategy/Rectangle/DrawEmptyRectangle.h"
+#include "Utilities/UI/Boundaries.h"
 
 template<DerivedFromBaseProcessDataStrategy TProcessData>
 class TextBox : public DrawableComponent, public ISelectable
 {
 public:
 
-    TextBox(std::string placeHolder, bool isHidden = false);
+    TextBox(std::string placeHolder);
 
     TextBox(const TextBox& other);
 
@@ -24,16 +25,9 @@ public:
 
     void SetTextComponent(std::unique_ptr<Text> text);
 
-    void SetIsHidden(bool isHidden) override;
+    void SetParentTransform(Transform* parentTransform) override;
 
-    void SetParentState(ImVec2* parentPositionPointer, ImVec2* parentBottomRightPositionPointer, ImVec2* parentSizePointer,
-        bool* isParentHiddenPointer) override;
-
-    [[nodiscard]] ImVec2 GetParentPosition() const override;
-
-    [[nodiscard]] ImVec2 GetParentBottomRightPosition() const override;
-
-    bool CanBeSelected() override;
+    [[nodiscard]] bool CanBeSelected(const ImVec2& mousePosition) override;
 
     void OnSelect() override;
 
@@ -63,15 +57,15 @@ private:
 };
 
 template<DerivedFromBaseProcessDataStrategy TProcessData>
-TextBox<TProcessData>::TextBox(std::string placeHolder, bool isHidden) :
-        DrawableComponent(isHidden), _placeHolder(std::move(placeHolder)), _processDataStrategy(std::make_unique<TProcessData>())
+TextBox<TProcessData>::TextBox(std::string placeHolder) :
+        DrawableComponent(), _placeHolder(std::move(placeHolder)), _processDataStrategy(std::make_unique<TProcessData>())
 {}
 
 template<DerivedFromBaseProcessDataStrategy TProcessData>
 TextBox<TProcessData>::TextBox(const TextBox& other) :
-    DrawableComponent(other.IsHidden()),
-    _rectangle(other._rectangle->Clone()),
+    DrawableComponent(),
     _processDataStrategy(std::make_unique<TProcessData>()),
+    _rectangle(other._rectangle->Clone()),
     _text(other._text->Clone())
 {}
 
@@ -95,45 +89,22 @@ void TextBox<TProcessData>::SetTextComponent(std::unique_ptr<Text> text)
     _processDataStrategy->SetText(_text.get());
 }
 
-template<DerivedFromBaseProcessDataStrategy TProcessData>
-void TextBox<TProcessData>::SetIsHidden(bool isHidden)
+template <DerivedFromBaseProcessDataStrategy TProcessData>
+void TextBox<TProcessData>::SetParentTransform(Transform* parentTransform)
 {
-    DrawableComponent::SetIsHidden(isHidden);
+    DrawableComponent::SetParentTransform(parentTransform);
 
-    isHidden ? Disable() : Enable();
+    _rectangle->SetParentTransform(parentTransform);
 
-    _rectangle->SetIsHidden(isHidden);
-
-    _text->SetIsHidden(isHidden);
+    _text->SetParentTransform(parentTransform);
 }
 
 template<DerivedFromBaseProcessDataStrategy TProcessData>
-void TextBox<TProcessData>::SetParentState(ImVec2* parentPositionPointer, ImVec2* parentBottomRightPositionPointer,
-    ImVec2* parentSizePointer, bool* isParentHiddenPointer)
+bool TextBox<TProcessData>::CanBeSelected(const ImVec2& mousePosition)
 {
-    BaseDrawable::SetParentState(parentPositionPointer, parentBottomRightPositionPointer, parentSizePointer, isParentHiddenPointer);
-
-    _rectangle->SetParentState(parentPositionPointer, parentBottomRightPositionPointer, parentSizePointer, isParentHiddenPointer);
-
-    _text->SetParentState(parentPositionPointer, parentBottomRightPositionPointer, parentSizePointer, isParentHiddenPointer);
-}
-
-template<DerivedFromBaseProcessDataStrategy TProcessData>
-ImVec2 TextBox<TProcessData>::GetParentPosition() const
-{
-    return DrawableComponent::GetParentPosition();
-}
-
-template<DerivedFromBaseProcessDataStrategy TProcessData>
-ImVec2 TextBox<TProcessData>::GetParentBottomRightPosition() const
-{
-    return DrawableComponent::GetParentBottomRightPosition();
-}
-
-template<DerivedFromBaseProcessDataStrategy TProcessData>
-bool TextBox<TProcessData>::CanBeSelected()
-{
-    return !IsHidden();
+    return !_isHidden &&
+        Utilities::Boundaries::IsPositionInsideBoundaries(mousePosition, _parentTransform->position,
+                _parentTransform->bottomRightPosition);
 }
 
 template<DerivedFromBaseProcessDataStrategy TProcessData>
@@ -163,6 +134,8 @@ void TextBox<TProcessData>::Unsubscribe()
 template<DerivedFromBaseProcessDataStrategy TProcessData>
 void TextBox<TProcessData>::Enable()
 {
+    BaseDisplay::Enable();
+
     Subscribe();
 
     _rectangle->Enable();
@@ -173,6 +146,8 @@ void TextBox<TProcessData>::Enable()
 template<DerivedFromBaseProcessDataStrategy TProcessData>
 void TextBox<TProcessData>::Disable()
 {
+    BaseDisplay::Disable();
+
     Unsubscribe();
 
     _rectangle->Disable();
@@ -189,7 +164,7 @@ std::unique_ptr<TextBox<TProcessData>> TextBox<TProcessData>::Clone() const
 template<DerivedFromBaseProcessDataStrategy TProcessData>
 void TextBox<TProcessData>::Draw(ImDrawList* drawList)
 {
-    if (IsHidden())
+    if (_isHidden)
     {
         return;
     }

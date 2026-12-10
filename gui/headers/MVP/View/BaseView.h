@@ -1,16 +1,16 @@
 #pragma once
-#include <forward_list>
 #include <functional>
+#include <memory>
 
 #include "UI/Elements/Base/RectDrawable.h"
 
 #include "Utilities/Structs/WindowSize.h"
 
-class BaseView : public BaseDisplay, public DrawableTransform
+class BaseView : public BaseDisplay
 {
 public:
 
-    BaseView(bool isHidden);
+    BaseView();
 
     ~BaseView() override = default;
 
@@ -18,20 +18,23 @@ public:
 
     void RemoveRectDrawable(RectDrawable* rectDrawable);
 
-    [[nodiscard]] ImVec2 GetParentPosition() const override;
+    void Enable() override;
 
-    [[nodiscard]] ImVec2 GetParentBottomRightPosition() const override;
-
-    [[nodiscard]] ImVec2 GetParentSize() const override;
+    void Disable() override;
 
     void Draw(ImDrawList* drawList) override;
+
+protected:
+
+    Transform _transform;
 
 private:
 
     void UpdateRectDrawables() const;
 
-    std::function<void(WindowSize)>* _onSizeChangeWeakAction {nullptr};
 
-    std::forward_list<std::unique_ptr<RectDrawable>> _rectDrawables;
+    std::function<void(WindowSize)>* _onSizeChangeAction {nullptr};
+
+    std::vector<std::unique_ptr<RectDrawable>> _rectDrawables;
 };
 

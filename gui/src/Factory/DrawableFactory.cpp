@@ -4,62 +4,46 @@
 #include "PivotDefines.h"
 #include "UI/Structs/TextData.h"
 
-std::unique_ptr<RectDrawable> DrawableFactory::CreateRectDrawable(RectDrawableData&& rectDrawableData, bool isHidden)
+std::unique_ptr<TextBox<ApplyKey>> DrawableFactory::CreateTextBox(RectangleData&& rectangleData, TextData&& textData)
 {
-    return std::make_unique<RectDrawable>(std::move(rectDrawableData), isHidden);
-}
+    std::unique_ptr<TextBox<ApplyKey>> textBox {std::make_unique<TextBox<ApplyKey>>(textData.text)};
 
-std::unique_ptr<Texture> DrawableFactory::CreateTexture(const char* textureFileName, bool isHidden)
-{
-    return std::make_unique<Texture>(textureFileName, isHidden);
-}
+    textBox->SetRectangle(std::make_unique<Rectangle<DrawEmptyRectangle>>(std::move(rectangleData)));
 
-std::unique_ptr<Text> DrawableFactory::CreateText(TextData&& textData, bool isHidden)
-{
-    return std::make_unique<Text>(std::move(textData), isHidden);
-}
-
-std::unique_ptr<TextBox<ApplyKey>> DrawableFactory::CreateTextBox(RectangleData&& rectangleData, TextData&& textData, bool isHidden)
-{
-    std::unique_ptr<TextBox<ApplyKey>> textBox {std::make_unique<TextBox<ApplyKey>>(textData.text, isHidden)};
-
-    textBox->SetRectangle(CreateRectangle<DrawEmptyRectangle>(std::move(rectangleData), isHidden));
-
-    textBox->SetTextComponent(CreateText(std::move(textData), isHidden));
+    textBox->SetTextComponent(std::make_unique<Text>(std::move(textData)));
 
     return textBox;
 }
 
-std::unique_ptr<TextBox<DisplayKey>> DrawableFactory::CreateDisplayTextBox(RectangleData&& rectangleData, TextData&& textData, bool isHidden)
+std::unique_ptr<TextBox<DisplayKey>> DrawableFactory::CreateDisplayTextBox(RectangleData&& rectangleData, TextData&& textData)
 {
-    std::unique_ptr<TextBox<DisplayKey>> textBox {std::make_unique<TextBox<DisplayKey>>(textData.text, isHidden)};
+    std::unique_ptr<TextBox<DisplayKey>> textBox {std::make_unique<TextBox<DisplayKey>>(textData.text)};
 
-    textBox->SetRectangle(CreateRectangle<DrawEmptyRectangle>(std::move(rectangleData), isHidden));
+    textBox->SetRectangle(std::make_unique<Rectangle<DrawEmptyRectangle>>(std::move(rectangleData)));
 
-    textBox->SetTextComponent(CreateText(std::move(textData), isHidden));
+    textBox->SetTextComponent(std::make_unique<Text>(std::move(textData)));
 
     return textBox;
 }
 
 std::unique_ptr<Button> DrawableFactory::CreateButton(RectangleData&& rectangleData, TextData&& textData,
-    std::function<void()>&& action, bool isHidden)
+    std::function<void()>&& action)
 {
-    std::unique_ptr<Button> button {std::make_unique<Button>(std::move(action), isHidden)};
+    std::unique_ptr<Button> button {std::make_unique<Button>(std::move(action))};
 
-    button->SetRectangle(CreateRectangle<DrawFilledRectangle>(std::move(rectangleData), isHidden));
+    button->SetRectangle(std::make_unique<Rectangle<DrawFilledRectangle>>(std::move(rectangleData)));
 
-    button->SetTextComponent(CreateText(std::move(textData), isHidden));
+    button->SetTextComponent(std::make_unique<Text>(std::move(textData)));
 
     return button;
 }
 
 std::unique_ptr<RecycleView> DrawableFactory::CreateRecycleView(uint8_t viewsPerRow, ImVec2&& marginBetweenViews,
     ImVec2&& rowsSize, uint8_t bufferRows, std::function<void(RectDrawable*)>&& addDefault,
-    std::function<void()>&& removeLastViewComponents, RecycleViewActions&& devicesPresenterActions, bool isHidden)
+    std::function<void()>&& removeLastViewComponents, RecycleViewActions&& devicesPresenterActions)
 {
     return std::make_unique<RecycleView>(viewsPerRow, std::move(marginBetweenViews), std::move(rowsSize),
-        std::move(bufferRows), std::move(addDefault), std::move(removeLastViewComponents), std::move(devicesPresenterActions),
-        isHidden);
+        std::move(bufferRows), std::move(addDefault), std::move(removeLastViewComponents), std::move(devicesPresenterActions));
 }
 
 /*std::unique_ptr<Dropdown> DrawableFactory::CreateDropdown(RectangleData&& buttonRectangleData,

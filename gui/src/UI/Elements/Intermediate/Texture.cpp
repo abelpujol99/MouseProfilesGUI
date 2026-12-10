@@ -8,26 +8,15 @@
 
 #include "Factory/DrawableFactory.h"
 
-Texture::Texture(const char* fileName, bool isHidden) :
-        DrawableComponent(isHidden)
+Texture::Texture(const char* fileName) : DrawableComponent()
 {
     _texture = LoadTexture(fileName);
 }
 
 Texture::Texture(const Texture& other) :
-    DrawableComponent(true),
+    DrawableComponent(),
     _texture(other._texture)
 {}
-
-void Texture::Enable()
-{
-    //TODO APPLY GRAY FILTER
-}
-
-void Texture::Disable()
-{
-    //TODO REMOVE GRAY FILTER
-}
 
 std::unique_ptr<Texture> Texture::Clone() const
 {
@@ -65,10 +54,10 @@ GLuint Texture::LoadTexture(const char* fileName)
 
 void Texture::Draw(ImDrawList* drawList)
 {
-    if (IsHidden())
+    if (_isHidden)
     {
         return;
     }
 
-    drawList->AddImage(_texture, GetParentPosition(), GetParentBottomRightPosition());
+    drawList->AddImage(_texture, _parentTransform->position, _parentTransform->bottomRightPosition);
 }

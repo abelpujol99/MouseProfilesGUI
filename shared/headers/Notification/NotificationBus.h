@@ -122,10 +122,5 @@ void NotificationBus<T>::UnsubscribeAllNotification(T notification)
 template <typename T>
 void NotificationBus<T>::UnsubscribeAll()
 {
-    TEventMapConstIterator itMapEnd {_notifications.cend()};
-
-    for (TEventMapIterator itMap {_notifications.begin()}; itMap != itMapEnd; ++itMap)
-    {
-        UnsubscribeAllNotification(itMap->first);
-    }
+    _notifications.clear();
 }

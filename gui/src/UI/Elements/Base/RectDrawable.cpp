@@ -3,16 +3,15 @@
 #include "Managers/View/ResolutionManager.h"
 #include "Utilities/Math.h"
 
-RectDrawable::RectDrawable(RectDrawableData&& rectDrawableData, bool isHidden) :
-        BaseDrawable(isHidden), _anchors(std::move(rectDrawableData.anchors)), _pivot(std::move(rectDrawableData.pivot)),
+RectDrawable::RectDrawable(RectDrawableData&& rectDrawableData) :
+        BaseDisplay(), _anchors(std::move(rectDrawableData.anchors)), _pivot(std::move(rectDrawableData.pivot)),
         _relativePosition({ResolutionManager::GetInstance().AdaptWidth(rectDrawableData.relativePosition.x),
         ResolutionManager::GetInstance().AdaptHeight(rectDrawableData.relativePosition.y)}), _desiredSize(std::move(rectDrawableData.desiredSize))
 {}
 
-void RectDrawable::SetParentState(ImVec2* parentPositionPointer, ImVec2* parentBottomRightPositionPointer,
-    ImVec2* parentSizePointer, bool* isParentHiddenPointer)
+void RectDrawable::SetParentTransform(Transform* parentTransform)
 {
-    BaseDrawable::SetParentState(parentPositionPointer, parentBottomRightPositionPointer, parentSizePointer, isParentHiddenPointer);
+    BaseDisplay::SetParentTransform(parentTransform);
 
     UpdatePosition();
 
@@ -68,14 +67,14 @@ void RectDrawable::SetDesiredSize(ImVec2&& desiredSize)
 
 ImVec2 RectDrawable::GetSize() const
 {
-    return *_size;
+    return _transform.GetSize();
 }
 
-void RectDrawable::UpdatePosition() const
+void RectDrawable::UpdatePosition()
 {
-    *_position = {CalculatePositionLeft(), CalculatePositionTop()};
+    _transform.position = {CalculatePositionLeft(), CalculatePositionTop()};
 
-    *_bottomRightPosition = {CalculatePositionRight(), CalculatePositionBottom()};
+    _transform.bottomRightPosition = {CalculatePositionRight(), CalculatePositionBottom()};
 
     auto itEnd {_drawableComponents.cend()};
 
@@ -89,8 +88,6 @@ void RectDrawable::UpdatePosition() const
 
 void RectDrawable::UpdateSize() const
 {
-    *_size = {_bottomRightPosition->x - _position->x, _bottomRightPosition->y - _position->y};
-
     auto itEnd {_drawableComponents.cend()};
 
     for (auto it {_drawableComponents.begin()}; it != itEnd; ++it)
@@ -115,7 +112,7 @@ void RectDrawable::AddRectDrawable(std::unique_ptr<RectDrawable>&& rectDrawable)
         return;
     }
 
-    rectDrawable->SetParentState(_position.get(), _bottomRightPosition.get(), _size.get(), _mustBeHidden.get());
+    rectDrawable->SetParentTransform(&_transform);
 
     _rectDrawables.insert(std::move(rectDrawable));
 }
@@ -137,13 +134,13 @@ void RectDrawable::RemoveRectDrawable(RectDrawable* rectDrawable)
     }
 }
 
-void RectDrawable::ClearRectDrawables()
+void RectDrawable::RemoveRectDrawables()
 {
     auto itEnd {_rectDrawables.cend()};
 
     for (auto it {_rectDrawables.begin()}; it != itEnd; ++it)
     {
-        (*it)->ClearRectDrawables();
+        (*it)->RemoveRectDrawables();
     }
 
     _rectDrawables.clear();
@@ -151,7 +148,7 @@ void RectDrawable::ClearRectDrawables()
 
 void RectDrawable::AddDrawableComponent(DrawableComponent* drawableComponent)
 {
-    drawableComponent->SetParentState(_position.get(), _bottomRightPosition.get(), _size.get(), _mustBeHidden.get());
+    drawableComponent->SetParentTransform(&_transform);
 
     _drawableComponents.insert(drawableComponent);
 }
@@ -161,7 +158,7 @@ void RectDrawable::RemoveDrawableComponent(DrawableComponent* drawableComponent)
     _drawableComponents.erase(drawableComponent);
 }
 
-void RectDrawable::ClearDrawableComponents()
+void RectDrawable::RemoveDrawableComponents()
 {
     _drawableComponents.clear();
 
@@ -169,12 +166,14 @@ void RectDrawable::ClearDrawableComponents()
 
     for (auto it {_rectDrawables.begin()}; it != itEnd; ++it)
     {
-        (*it)->ClearDrawableComponents();
+        (*it)->RemoveDrawableComponents();
     }
 }
 
 void RectDrawable::Enable()
 {
+    BaseDisplay::Enable();
+
     EnableDrawables(_drawableComponents);
 
     EnableDrawables(_rectDrawables);
@@ -182,6 +181,8 @@ void RectDrawable::Enable()
 
 void RectDrawable::Disable()
 {
+    BaseDisplay::Disable();
+
     DisableDrawables(_drawableComponents);
 
     DisableDrawables(_rectDrawables);
@@ -211,14 +212,14 @@ void RectDrawable::UpdateRectDrawables()
 
 float RectDrawable::CalculatePositionLeft() const
 {
-    float parentSizeX {GetParentSize().x};
+    float parentSizeX {_parentTransform->GetSize().x};
 
-    float startPoint {CalculateStartPoint(GetParentPosition().x, parentSizeX, _anchors._min.x)};
-
-    float halfSize {CalculateSize(_desiredSize.x, parentSizeX, _anchors._max.x, _anchors._min.x) / 2};
+    float startPoint {CalculateStartPoint(_parentTransform->position.x, parentSizeX, _anchors._min.x)};
 
     float relativePoint {CalculateRelativePoint(_relativePosition.x,
         -(_desiredSize.x / 2) * Utilities::Math::Absolute(_anchors._max.x - _anchors._min.x - 1))};
+
+    float halfSize {CalculateSize(_desiredSize.x, parentSizeX, _anchors._max.x, _anchors._min.x) / 2};
 
     relativePoint += halfSize + halfSize * -(_pivot.GetXPivot() * 2);
 
@@ -227,12 +228,12 @@ float RectDrawable::CalculatePositionLeft() const
 
 float RectDrawable::CalculatePositionTop() const
 {
-    float parentSizeY {GetParentSize().y};
+    float parentSizeY {_parentTransform->GetSize().y};
 
-    float startPoint {CalculateStartPoint(GetParentPosition().y, parentSizeY, _anchors._min.y)};
+    float startPoint {CalculateStartPoint(_parentTransform->position.y, parentSizeY, _anchors._min.y)};
 
     float relativePoint {CalculateRelativePoint(_relativePosition.y,
-        -(_desiredSize.y / 2)  * Utilities::Math::Absolute(_anchors._max.y - _anchors._min.y - 1))};
+        -(_desiredSize.y / 2) * Utilities::Math::Absolute(_anchors._max.y - _anchors._min.y - 1))};
 
     float halfSize {CalculateSize(_desiredSize.y, parentSizeY, _anchors._max.y, _anchors._min.y) / 2};
 
@@ -243,9 +244,9 @@ float RectDrawable::CalculatePositionTop() const
 
 float RectDrawable::CalculatePositionRight() const
 {
-    float parentSizeX {GetParentSize().x};
+    float parentSizeX {_parentTransform->GetSize().x};
 
-    float startPoint {CalculateStartPoint(GetParentBottomRightPosition().x, -parentSizeX, 1 - _anchors._max.x)};
+    float startPoint {CalculateStartPoint(_parentTransform->bottomRightPosition.x, -parentSizeX, 1 - _anchors._max.x)};
 
     float relativePoint {CalculateRelativePoint(_relativePosition.x,
         (_desiredSize.x / 2) * Utilities::Math::Absolute(_anchors._max.x - _anchors._min.x - 1))};
@@ -259,9 +260,9 @@ float RectDrawable::CalculatePositionRight() const
 
 float RectDrawable::CalculatePositionBottom() const
 {
-    float parentSizeY {GetParentSize().y};
+    float parentSizeY {_parentTransform->GetSize().y};
 
-    float startPoint {CalculateStartPoint(GetParentBottomRightPosition().y, -parentSizeY, 1 - _anchors._max.y)};
+    float startPoint {CalculateStartPoint(_parentTransform->bottomRightPosition.y, -parentSizeY, 1 - _anchors._max.y)};
 
     float relativePoint {CalculateRelativePoint(_relativePosition.y,
         (_desiredSize.y / 2) * Utilities::Math::Absolute(_anchors._max.y - _anchors._min.y - 1))};
@@ -292,7 +293,7 @@ float RectDrawable::CalculateSize(float desiredSize, float parentSize, float max
 
 void RectDrawable::Draw(ImDrawList* drawList)
 {
-    if (IsHidden())
+    if (_isHidden)
     {
         return;
     }

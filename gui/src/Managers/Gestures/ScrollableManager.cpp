@@ -1,6 +1,6 @@
 #include "Managers/Gestures/ScrollableManager.h"
 
-#include "UI/Helpers/IScrollable.h"
+#include "UI/Interactions/IScrollable.h"
 #include "Utilities/UI/Boundaries.h"
 
 std::unique_ptr<ScrollableManager> ScrollableManager::_scrollableManagerInstance {nullptr};
@@ -19,9 +19,7 @@ void ScrollableManager::OnScroll(const float& scrollValue, const ImVec2& mousePo
 {
     for (auto scrollable : _scrollables)
     {
-        if (!scrollable->CanBeScrolled() ||
-            !Utilities::Boundaries::IsPositionInsideBoundaries(mousePosition, scrollable->GetParentPosition(),
-                scrollable->GetParentBottomRightPosition()))
+        if (!scrollable->CanBeScrolled(mousePosition))
         {
             continue;
         }

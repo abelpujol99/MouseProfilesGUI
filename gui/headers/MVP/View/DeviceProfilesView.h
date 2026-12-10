@@ -10,7 +10,7 @@ class DeviceProfilesView : public BaseView
 {
 public:
 
-    DeviceProfilesView(bool isHidden);
+    DeviceProfilesView();
 
     ~DeviceProfilesView() override = default;
 

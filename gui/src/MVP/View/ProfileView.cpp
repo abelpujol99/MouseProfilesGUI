@@ -12,35 +12,35 @@
 #include "UI/Structs/TextData.h"
 #include "Themes/ProfileViewThemeDefines.h"
 
-ProfileView::ProfileView(bool isHidden) : BaseView(isHidden), _presenter(std::make_unique<ProfilePresenter>())
+ProfileView::ProfileView() : BaseView(), _presenter(std::make_unique<ProfilePresenter>())
 {
-    _templateContainerRectangle = DrawableFactory::CreateRectangle<DrawEmptyRectangle>(RectangleData{WHITE, NO_ROUNDING, THIN_BORDER}, false);
+    _templateContainerRectangle = std::make_unique<Rectangle<DrawEmptyRectangle>>(RectangleData{WHITE, NO_ROUNDING, THIN_BORDER});
 
     _templateInputEditButton = DrawableFactory::CreateButton(RectangleData{GRAY, LOW_ROUNDING, THIN_BORDER},
         TextData{"", TextHorizontalAlignments::CENTER, TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR,
-        TEXT_SIZE, SUB_TITLE_SIZE, RED, NO_PADDING}, []() {}, false);
+        TEXT_SIZE, SUB_TITLE_SIZE, RED, NO_PADDING}, []() {});
 
     _templateInputDeleteButton = DrawableFactory::CreateButton(RectangleData{GRAY, LOW_ROUNDING, THIN_BORDER},
         TextData{"", TextHorizontalAlignments::CENTER, TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR,
-        TEXT_SIZE, SUB_TITLE_SIZE, RED, NO_PADDING}, []() {}, false);
+        TEXT_SIZE, SUB_TITLE_SIZE, RED, NO_PADDING}, []() {});
 
 #pragma region Top Bar
 
-    std::unique_ptr<RectDrawable> topBarRect{DrawableFactory::CreateRectDrawable(RectDrawableData{TOP_BAR_RECT_ANCHORS,
-        TOP_BAR_RECT_PIVOT,TOP_BAR_RECT_RELATIVE_POSITION, TOP_BAR_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> topBarRect{std::make_unique<RectDrawable>(RectDrawableData{TOP_BAR_RECT_ANCHORS,
+        TOP_BAR_RECT_PIVOT,TOP_BAR_RECT_RELATIVE_POSITION, TOP_BAR_RECT_SIZE})};
 
-    std::unique_ptr<RectDrawable> titleRect {DrawableFactory::CreateRectDrawable(RectDrawableData{TITLE_RECT_ANCHORS,
-        TITLE_RECT_PIVOT, TITLE_RECT_RELATIVE_POSITION, TITLE_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> titleRect {std::make_unique<RectDrawable>(RectDrawableData{TITLE_RECT_ANCHORS,
+        TITLE_RECT_PIVOT, TITLE_RECT_RELATIVE_POSITION, TITLE_RECT_SIZE})};
 
-    _title = DrawableFactory::CreateText(TextData{"", TextHorizontalAlignments::CENTER,
+    _title = std::make_unique<Text>(TextData{"", TextHorizontalAlignments::CENTER,
         TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR,
         TITLE_SIZE, MAIN_TITLE_SIZE, WHITE, NO_PADDING});
 
     titleRect->AddDrawableComponent(_title.get());
     topBarRect->AddRectDrawable(std::move(titleRect));
 
-    std::unique_ptr<RectDrawable> backButtonRect {DrawableFactory::CreateRectDrawable(RectDrawableData{BACK_BUTTON_RECT_ANCHORS,
-        BACK_BUTTON_RECT_PIVOT, BACK_BUTTON_RECT_RELATIVE_POSITION, BACK_BUTTON_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> backButtonRect {std::make_unique<RectDrawable>(RectDrawableData{BACK_BUTTON_RECT_ANCHORS,
+        BACK_BUTTON_RECT_PIVOT, BACK_BUTTON_RECT_RELATIVE_POSITION, BACK_BUTTON_RECT_SIZE})};
 
     _backButton = DrawableFactory::CreateButton(RectangleData{GRAY, LOW_ROUNDING, THIN_BORDER},
         TextData{"Back", TextHorizontalAlignments::CENTER, TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR,
@@ -48,7 +48,7 @@ ProfileView::ProfileView(bool isHidden) : BaseView(isHidden), _presenter(std::ma
             [&]()
             {
                 _presenter->OnPressBackButton();
-            }, false);
+            });
 
     backButtonRect->AddDrawableComponent(_backButton.get());
     topBarRect->AddRectDrawable(std::move(backButtonRect));
@@ -57,8 +57,8 @@ ProfileView::ProfileView(bool isHidden) : BaseView(isHidden), _presenter(std::ma
 
 #pragma region Profile Name
 
-    std::unique_ptr<RectDrawable> profileNameRect {DrawableFactory::CreateRectDrawable(RectDrawableData{PROFILE_NAME_RECT_ANCHORS,
-        PROFILE_NAME_RECT_PIVOT, PROFILE_NAME_RECT_RELATIVE_POSITION, PROFILE_NAME_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> profileNameRect {std::make_unique<RectDrawable>(RectDrawableData{PROFILE_NAME_RECT_ANCHORS,
+        PROFILE_NAME_RECT_PIVOT, PROFILE_NAME_RECT_RELATIVE_POSITION, PROFILE_NAME_RECT_SIZE})};
 
     _profileNameTextBox = DrawableFactory::CreateTextBox(RectangleData{GRAY, LOW_ROUNDING, THIN_BORDER},
         TextData{"", TextHorizontalAlignments::LEFT, TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR,
@@ -70,28 +70,28 @@ ProfileView::ProfileView(bool isHidden) : BaseView(isHidden), _presenter(std::ma
 
 #pragma region Profile Buttons
 
-    std::unique_ptr<RectDrawable> profileButtonsRect {DrawableFactory::CreateRectDrawable(RectDrawableData{PROFILE_BUTTONS_RECT_ANCHORS,
-        PROFILE_BUTTONS_RECT_PIVOT, PROFILE_BUTTONS_RECT_RELATIVE_POSITION, PROFILE_NAME_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> profileButtonsRect {std::make_unique<RectDrawable>(RectDrawableData{PROFILE_BUTTONS_RECT_ANCHORS,
+        PROFILE_BUTTONS_RECT_PIVOT, PROFILE_BUTTONS_RECT_RELATIVE_POSITION, PROFILE_NAME_RECT_SIZE})};
 
-    std::unique_ptr<RectDrawable> profileLoadUnloadButtonRect {DrawableFactory::CreateRectDrawable(RectDrawableData{PROFILE_LOAD_UNLOAD_BUTTON_RECT_ANCHORS,
-        PROFILE_LOAD_UNLOAD_BUTTON_RECT_PIVOT, PROFILE_LOAD_UNLOAD_BUTTON_RECT_RELATIVE_POSITION, PROFILE_LOAD_UNLOAD_BUTTON_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> profileLoadUnloadButtonRect {std::make_unique<RectDrawable>(RectDrawableData{PROFILE_LOAD_UNLOAD_BUTTON_RECT_ANCHORS,
+        PROFILE_LOAD_UNLOAD_BUTTON_RECT_PIVOT, PROFILE_LOAD_UNLOAD_BUTTON_RECT_RELATIVE_POSITION, PROFILE_LOAD_UNLOAD_BUTTON_RECT_SIZE})};
 
     _profileLoadUnloadButton = DrawableFactory::CreateButton(RectangleData{GRAY, LOW_ROUNDING, THIN_BORDER},
         TextData{"Load/Unload", TextHorizontalAlignments::CENTER, TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR,
         TEXT_SIZE, SUB_TITLE_SIZE, WHITE, NO_PADDING}, [&]() {
             _presenter->OnPressLoadUnloadButton();
-        }, false);
+        });
 
     profileLoadUnloadButtonRect->AddDrawableComponent(_profileLoadUnloadButton.get());
 
-    std::unique_ptr<RectDrawable> profileLinkButtonRect {DrawableFactory::CreateRectDrawable(RectDrawableData{PROFILE_LINK_BUTTON_RECT_ANCHORS,
-        PROFILE_LINK_BUTTON_RECT_PIVOT, PROFILE_LINK_BUTTON_RECT_RELATIVE_POSITION, PROFILE_LINK_BUTTON_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> profileLinkButtonRect {std::make_unique<RectDrawable>(RectDrawableData{PROFILE_LINK_BUTTON_RECT_ANCHORS,
+        PROFILE_LINK_BUTTON_RECT_PIVOT, PROFILE_LINK_BUTTON_RECT_RELATIVE_POSITION, PROFILE_LINK_BUTTON_RECT_SIZE})};
 
     _profileLinkButton = DrawableFactory::CreateButton(RectangleData{GRAY, LOW_ROUNDING, THIN_BORDER},
         TextData{"Link", TextHorizontalAlignments::CENTER, TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR,
         TEXT_SIZE, SUB_TITLE_SIZE, WHITE, NO_PADDING}, [&]() {
             _presenter->OnPressLinkButton();
-        }, false);
+        });
 
     profileLinkButtonRect->AddDrawableComponent(_profileLinkButton.get());
 
@@ -102,33 +102,33 @@ ProfileView::ProfileView(bool isHidden) : BaseView(isHidden), _presenter(std::ma
 
 #pragma region Input
 
-    std::unique_ptr<RectDrawable> inputRect {DrawableFactory::CreateRectDrawable(RectDrawableData{INPUT_RECT_ANCHORS, INPUT_RECT_PIVOT,
-        INPUT_RECT_RELATIVE_POSITION, INPUT_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> inputRect {std::make_unique<RectDrawable>(RectDrawableData{INPUT_RECT_ANCHORS, INPUT_RECT_PIVOT,
+        INPUT_RECT_RELATIVE_POSITION, INPUT_RECT_SIZE})};
 
     std::unique_ptr<Rectangle<DrawEmptyRectangle>> inputRectangleContainer {_templateContainerRectangle->Clone()};
 
     inputRect->AddDrawableComponent(inputRectangleContainer.get());
 
-    inputRectangleContainer->SetIsHidden(false);
+    inputRectangleContainer->Enable();
 
     _containerRectangles.push_back(std::move(inputRectangleContainer));
 
-    std::unique_ptr<RectDrawable> inputTitleRect {DrawableFactory::CreateRectDrawable(RectDrawableData{INPUT_TITLE_RECT_ANCHORS,
-        INPUT_TITLE_RECT_PIVOT, INPUT_TITLE_RECT_RELATIVE_POSITION, INPUT_TITLE_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> inputTitleRect {std::make_unique<RectDrawable>(RectDrawableData{INPUT_TITLE_RECT_ANCHORS,
+        INPUT_TITLE_RECT_PIVOT, INPUT_TITLE_RECT_RELATIVE_POSITION, INPUT_TITLE_RECT_SIZE})};
 
-    _inputTitle = DrawableFactory::CreateText(TextData{"Input", TextHorizontalAlignments::CENTER,
-        TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR, TEXT_SIZE, SUB_TITLE_SIZE, WHITE, NO_PADDING}, false);
+    _inputTitle = std::make_unique<Text>(TextData{"Input", TextHorizontalAlignments::CENTER,
+        TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR, TEXT_SIZE, SUB_TITLE_SIZE, WHITE, NO_PADDING});
 
     inputTitleRect->AddDrawableComponent(_inputTitle.get());
 
-    std::unique_ptr<RectDrawable> inputListRect {DrawableFactory::CreateRectDrawable(RectDrawableData{INPUT_LIST_RECT_ANCHORS,
-        INPUT_LIST_RECT_PIVOT, INPUT_LIST_RECT_RELATIVE_POSITION, INPUT_LIST_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> inputListRect {std::make_unique<RectDrawable>(RectDrawableData{INPUT_LIST_RECT_ANCHORS,
+        INPUT_LIST_RECT_PIVOT, INPUT_LIST_RECT_RELATIVE_POSITION, INPUT_LIST_RECT_SIZE})};
 
     std::unique_ptr<Rectangle<DrawEmptyRectangle>> inputListRectangleContainer {_templateContainerRectangle->Clone()};
 
     inputListRect->AddDrawableComponent(inputListRectangleContainer.get());
 
-    inputListRectangleContainer->SetIsHidden(false);
+    inputListRectangleContainer->Enable();
 
     _containerRectangles.push_back(std::move(inputListRectangleContainer));
 
@@ -136,9 +136,9 @@ ProfileView::ProfileView(bool isHidden) : BaseView(isHidden), _presenter(std::ma
         INPUT_RECYCLE_VIEW_PADDINGS, {0, INPUT_RECYCLE_VIEW_ROW_HEIGHT}, INPUT_RECYCLE_VIEW_BUFFER_ROWS,
         [&](RectDrawable* view)
         {
-            std::unique_ptr<RectDrawable> subProfileEditButtonRect {DrawableFactory::CreateRectDrawable(RectDrawableData{SUB_PROFILE_RECYCLE_VIEW_DEFAULT_INPUT_EDIT_BUTTON_RECT_ANCHORS,
+            std::unique_ptr<RectDrawable> subProfileEditButtonRect {std::make_unique<RectDrawable>(RectDrawableData{SUB_PROFILE_RECYCLE_VIEW_DEFAULT_INPUT_EDIT_BUTTON_RECT_ANCHORS,
                 SUB_PROFILE_RECYCLE_VIEW_DEFAULT_INPUT_EDIT_BUTTON_RECT_PIVOT, SUB_PROFILE_RECYCLE_VIEW_DEFAULT_INPUT_EDIT_BUTTON_RECT_RELATIVE_POSITION,
-                SUB_PROFILE_RECYCLE_VIEW_DEFAULT_INPUT_EDIT_BUTTON_RECT_SIZE}, false)};
+                SUB_PROFILE_RECYCLE_VIEW_DEFAULT_INPUT_EDIT_BUTTON_RECT_SIZE})};
 
             std::unique_ptr<Button> subProfileEditButton {_templateInputEditButton->Clone()};
 
@@ -146,9 +146,9 @@ ProfileView::ProfileView(bool isHidden) : BaseView(isHidden), _presenter(std::ma
 
             _inputEditButtons.push_back(std::move(subProfileEditButton));
 
-            std::unique_ptr<RectDrawable> subProfileDeleteButtonRect {DrawableFactory::CreateRectDrawable(RectDrawableData{SUB_PROFILE_RECYCLE_VIEW_DEFAULT_INPUT_DELETE_BUTTON_RECT_ANCHORS,
+            std::unique_ptr<RectDrawable> subProfileDeleteButtonRect {std::make_unique<RectDrawable>(RectDrawableData{SUB_PROFILE_RECYCLE_VIEW_DEFAULT_INPUT_DELETE_BUTTON_RECT_ANCHORS,
                 SUB_PROFILE_RECYCLE_VIEW_DEFAULT_INPUT_DELETE_BUTTON_RECT_PIVOT, SUB_PROFILE_RECYCLE_VIEW_DEFAULT_INPUT_DELETE_BUTTON_RECT_RELATIVE_POSITION,
-                SUB_PROFILE_RECYCLE_VIEW_DEFAULT_INPUT_DELETE_BUTTON_RECT_SIZE}, false)};
+                SUB_PROFILE_RECYCLE_VIEW_DEFAULT_INPUT_DELETE_BUTTON_RECT_SIZE})};
 
             std::unique_ptr<Button> subProfileDeleteButton {_templateInputDeleteButton->Clone()};
 
@@ -177,7 +177,7 @@ ProfileView::ProfileView(bool isHidden) : BaseView(isHidden), _presenter(std::ma
             {
                 _presenter->OnInputChainsScroll(scrollValue);
             }
-        }, false);
+        });
 
     inputListRect->AddDrawableComponent(_inputRecycleView.get());
 
@@ -188,93 +188,92 @@ ProfileView::ProfileView(bool isHidden) : BaseView(isHidden), _presenter(std::ma
 
 #pragma region Output
 
-    std::unique_ptr<RectDrawable> outputRect {DrawableFactory::CreateRectDrawable(RectDrawableData{OUTPUT_RECT_ANCHORS, OUTPUT_RECT_PIVOT,
-        OUTPUT_RECT_RELATIVE_POSITION, OUTPUT_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> outputRect {std::make_unique<RectDrawable>(RectDrawableData{OUTPUT_RECT_ANCHORS, OUTPUT_RECT_PIVOT,
+        OUTPUT_RECT_RELATIVE_POSITION, OUTPUT_RECT_SIZE})};
 
     std::unique_ptr<Rectangle<DrawEmptyRectangle>> outputRectangleContainer {_templateContainerRectangle->Clone()};
 
     outputRect->AddDrawableComponent(outputRectangleContainer.get());
 
-    outputRectangleContainer->SetIsHidden(false);
+    outputRectangleContainer->Enable();
 
     _containerRectangles.push_back(std::move(outputRectangleContainer));
 
-    std::unique_ptr<RectDrawable> outputTitleRect {DrawableFactory::CreateRectDrawable(RectDrawableData{OUTPUT_TITLE_RECT_ANCHORS,
-        OUTPUT_TITLE_RECT_PIVOT, OUTPUT_TITLE_RECT_RELATIVE_POSITION, OUTPUT_TITLE_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> outputTitleRect {std::make_unique<RectDrawable>(RectDrawableData{OUTPUT_TITLE_RECT_ANCHORS,
+        OUTPUT_TITLE_RECT_PIVOT, OUTPUT_TITLE_RECT_RELATIVE_POSITION, OUTPUT_TITLE_RECT_SIZE})};
 
-    _outputTitle = DrawableFactory::CreateText(TextData{"Output", TextHorizontalAlignments::CENTER,
-        TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR, TEXT_SIZE, SUB_TITLE_SIZE, WHITE, NO_PADDING}, false);
+    _outputTitle = std::make_unique<Text>(TextData{"Output", TextHorizontalAlignments::CENTER,
+        TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR, TEXT_SIZE, SUB_TITLE_SIZE, WHITE, NO_PADDING});
 
     outputTitleRect->AddDrawableComponent(_outputTitle.get());
 
-    std::unique_ptr<RectDrawable> outputTypeRect {DrawableFactory::CreateRectDrawable(RectDrawableData{OUTPUT_TYPE_RECT_ANCHORS,
-        OUTPUT_TYPE_RECT_PIVOT, OUTPUT_TYPE_RECT_RELATIVE_POSITION, OUTPUT_TYPE_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> outputTypeRect {std::make_unique<RectDrawable>(RectDrawableData{OUTPUT_TYPE_RECT_ANCHORS,
+        OUTPUT_TYPE_RECT_PIVOT, OUTPUT_TYPE_RECT_RELATIVE_POSITION, OUTPUT_TYPE_RECT_SIZE})};
 
     std::unique_ptr<Rectangle<DrawEmptyRectangle>> outputTypeRectangleContainer {_templateContainerRectangle->Clone()};
 
     outputTypeRect->AddDrawableComponent(outputTypeRectangleContainer.get());
 
-    outputTypeRectangleContainer->SetIsHidden(false);
+    outputTypeRectangleContainer->Enable();
 
     _containerRectangles.push_back(std::move(outputTypeRectangleContainer));
 
-    std::unique_ptr<RectDrawable> macroCommandButtonRect {DrawableFactory::CreateRectDrawable(RectDrawableData{OUTPUT_MACRO_COMMAND_BUTTON_RECT_ANCHORS,
-        OUTPUT_MACRO_COMMAND_BUTTON_RECT_PIVOT, OUTPUT_MACRO_COMMAND_BUTTON_RECT_RELATIVE_POSITION, OUTPUT_MACRO_COMMAND_BUTTON_RECT_SIZE},
-        false)};
+    std::unique_ptr<RectDrawable> macroCommandButtonRect {std::make_unique<RectDrawable>(RectDrawableData{OUTPUT_MACRO_COMMAND_BUTTON_RECT_ANCHORS,
+        OUTPUT_MACRO_COMMAND_BUTTON_RECT_PIVOT, OUTPUT_MACRO_COMMAND_BUTTON_RECT_RELATIVE_POSITION, OUTPUT_MACRO_COMMAND_BUTTON_RECT_SIZE})};
 
     _macroCommandButton = DrawableFactory::CreateButton(RectangleData{GRAY, LOW_ROUNDING, THIN_BORDER},
         TextData{"Macro", TextHorizontalAlignments::CENTER, TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR,
         TEXT_SIZE, SUB_TITLE_SIZE, WHITE, NO_PADDING}, [&]()
     {
         _presenter->OnPressMacroButton();
-    }, false);
+    });
 
     macroCommandButtonRect->AddDrawableComponent(_macroCommandButton.get());
 
-    std::unique_ptr<RectDrawable> shutdownApplicationCommandButtonRect {DrawableFactory::CreateRectDrawable(RectDrawableData{OUTPUT_SHUTDOWN_APPLICATION_COMMAND_BUTTON_RECT_ANCHORS,
+    std::unique_ptr<RectDrawable> shutdownApplicationCommandButtonRect {std::make_unique<RectDrawable>(RectDrawableData{OUTPUT_SHUTDOWN_APPLICATION_COMMAND_BUTTON_RECT_ANCHORS,
         OUTPUT_SHUTDOWN_APPLICATION_COMMAND_BUTTON_RECT_PIVOT, OUTPUT_SHUTDOWN_APPLICATION_COMMAND_BUTTON_RECT_RELATIVE_POSITION,
-        OUTPUT_SHUTDOWN_APPLICATION_COMMAND_BUTTON_RECT_SIZE}, false)};
+        OUTPUT_SHUTDOWN_APPLICATION_COMMAND_BUTTON_RECT_SIZE})};
 
     _shutdownApplicationCommandButton = DrawableFactory::CreateButton(RectangleData{GRAY, LOW_ROUNDING, THIN_BORDER},
         TextData{"Shutdown Application", TextHorizontalAlignments::CENTER, TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR,
         TEXT_SIZE, SUB_TITLE_SIZE, WHITE, NO_PADDING}, [&]()
     {
         _presenter->OnPressShutdownApplicationButton();
-    }, false);
+    });
 
     shutdownApplicationCommandButtonRect->AddDrawableComponent(_shutdownApplicationCommandButton.get());
 
     outputTypeRect->AddRectDrawable(std::move(macroCommandButtonRect));
     outputTypeRect->AddRectDrawable(std::move(shutdownApplicationCommandButtonRect));
 
-    std::unique_ptr<RectDrawable> outputTypeDetailsRect {DrawableFactory::CreateRectDrawable(RectDrawableData{OUTPUT_TYPE_DETAILS_RECT_ANCHORS,
-        OUTPUT_TYPE_DETAILS_RECT_PIVOT, OUTPUT_TYPE_DETAILS_RECT_RELATIVE_POSITION, OUTPUT_TYPE_DETAILS_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> outputTypeDetailsRect {std::make_unique<RectDrawable>(RectDrawableData{OUTPUT_TYPE_DETAILS_RECT_ANCHORS,
+        OUTPUT_TYPE_DETAILS_RECT_PIVOT, OUTPUT_TYPE_DETAILS_RECT_RELATIVE_POSITION, OUTPUT_TYPE_DETAILS_RECT_SIZE})};
 
     std::unique_ptr<Rectangle<DrawEmptyRectangle>> outputTypeDetailsRectangleContainer {_templateContainerRectangle->Clone()};
 
     outputTypeDetailsRect->AddDrawableComponent(outputTypeDetailsRectangleContainer.get());
 
-    outputTypeDetailsRectangleContainer->SetIsHidden(false);
+    outputTypeDetailsRectangleContainer->Enable();
 
     _containerRectangles.push_back(std::move(outputTypeDetailsRectangleContainer));
 
-    std::unique_ptr<RectDrawable> outputTypeDetailsInputTextBoxRect {DrawableFactory::CreateRectDrawable(RectDrawableData{OUTPUT_TYPE_DETAILS_INPUT_TEXT_BOX_RECT_ANCHORS,
+    std::unique_ptr<RectDrawable> outputTypeDetailsInputTextBoxRect {std::make_unique<RectDrawable>(RectDrawableData{OUTPUT_TYPE_DETAILS_INPUT_TEXT_BOX_RECT_ANCHORS,
         OUTPUT_TYPE_DETAILS_INPUT_TEXT_BOX_RECT_PIVOT, OUTPUT_TYPE_DETAILS_INPUT_TEXT_BOX_RECT_RELATIVE_POSITION,
-        OUTPUT_TYPE_DETAILS_INPUT_TEXT_BOX_RECT_SIZE}, false)};
+        OUTPUT_TYPE_DETAILS_INPUT_TEXT_BOX_RECT_SIZE})};
 
     _inputTextBox = DrawableFactory::CreateTextBox(RectangleData{WHITE, LOW_ROUNDING, THIN_BORDER},
         TextData{"Type input to emit", TextHorizontalAlignments::CENTER, TextVerticalAlignments::MIDDLE,
-        FontFamilyTypes::ROBOTO_REGULAR, TEXT_SIZE, SUB_TITLE_SIZE, WHITE, NO_PADDING}, true);
+        FontFamilyTypes::ROBOTO_REGULAR, TEXT_SIZE, SUB_TITLE_SIZE, WHITE, NO_PADDING});
 
     outputTypeDetailsInputTextBoxRect->AddDrawableComponent(_inputTextBox.get());
 
-    std::unique_ptr<RectDrawable> outputTypeDetailsInputDisplayTextBoxRect {DrawableFactory::CreateRectDrawable(RectDrawableData{OUTPUT_TYPE_DETAILS_INPUT_DISPLAY_TEXT_BOX_RECT_ANCHORS,
+    std::unique_ptr<RectDrawable> outputTypeDetailsInputDisplayTextBoxRect {std::make_unique<RectDrawable>(RectDrawableData{OUTPUT_TYPE_DETAILS_INPUT_DISPLAY_TEXT_BOX_RECT_ANCHORS,
         OUTPUT_TYPE_DETAILS_INPUT_DISPLAY_TEXT_BOX_RECT_PIVOT, OUTPUT_TYPE_DETAILS_INPUT_DISPLAY_TEXT_BOX_RECT_RELATIVE_POSITION,
-        OUTPUT_TYPE_DETAILS_INPUT_DISPLAY_TEXT_BOX_RECT_SIZE}, false)};
+        OUTPUT_TYPE_DETAILS_INPUT_DISPLAY_TEXT_BOX_RECT_SIZE})};
 
     _inputDisplayTextBox = DrawableFactory::CreateDisplayTextBox(RectangleData{INPUT_DISPLAY_TEXT_BOX_COLOR, LOW_ROUNDING, THIN_BORDER},
         TextData{"Emit inputs here", TextHorizontalAlignments::CENTER, TextVerticalAlignments::MIDDLE,
-        FontFamilyTypes::ROBOTO_REGULAR, TEXT_SIZE, SUB_TITLE_SIZE, INPUT_DISPLAY_TEXT_BOX_COLOR, NO_PADDING}, true);
+        FontFamilyTypes::ROBOTO_REGULAR, TEXT_SIZE, SUB_TITLE_SIZE, INPUT_DISPLAY_TEXT_BOX_COLOR, NO_PADDING});
 
     outputTypeDetailsInputDisplayTextBoxRect->AddDrawableComponent(_inputDisplayTextBox.get());
 
@@ -313,7 +312,7 @@ void ProfileView::SetProfileIndex(uint8_t profileIndex)
 
 void ProfileView::Enable()
 {
-    *_mustBeHidden = false;
+    _isHidden = false;
 
     _backButton->Subscribe();
 
@@ -334,7 +333,7 @@ void ProfileView::Enable()
 
 void ProfileView::Disable()
 {
-    *_mustBeHidden = true;
+    _isHidden = true;
 
     _backButton->Unsubscribe();
 
@@ -348,8 +347,8 @@ void ProfileView::Disable()
 
     for (size_t i{0}; i < _inputEditButtons.size(); ++i)
     {
-        _inputEditButtons.at(i)->SetIsHidden(true);
-        _inputDeleteButtons.at(i)->SetIsHidden(true);
+        _inputEditButtons.at(i)->Disable();
+        _inputDeleteButtons.at(i)->Disable();
     }
 
     _macroCommandButton->Disable();
@@ -385,7 +384,7 @@ void ProfileView::OnInputScrollUpdate() const
             _presenter->OnPressInputChainsRecycleViewButton(buttonInfoIndex);
         });
 
-        editButton.SetIsHidden(false);
+        editButton.Enable();
 
         Button& deleteButton {*_inputDeleteButtons.at(buttonIndex)};
 
@@ -394,12 +393,12 @@ void ProfileView::OnInputScrollUpdate() const
             _presenter->OnPressInputChainsDeleteButton(buttonInfoIndex);
         });
 
-        deleteButton.SetIsHidden(false);
+        deleteButton.Enable();
     }
 
     for (; i < _inputEditButtons.size(); ++i)
     {
-        _inputEditButtons.at(i)->SetIsHidden(true);
-        _inputDeleteButtons.at(i)->SetIsHidden(true);
+        _inputEditButtons.at(i)->Disable();
+        _inputDeleteButtons.at(i)->Disable();
     }
 }

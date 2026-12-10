@@ -4,7 +4,7 @@
 #include "UI/Elements/Advanced/Button.h"
 #include "UI/Elements/Advanced/RecycleView/RecycleView.h"
 
-class Dropdown : public DrawableComponent, public DrawableTransform
+class Dropdown : public DrawableComponent
 {
 public:
 
@@ -29,7 +29,8 @@ private:
 
     void OnParentSizeUpdated() override;
 
-private:
+    Transform _transform;
+
     std::unique_ptr<Rectangle<DrawFilledRectangle>> _rectangle;
 
     std::unique_ptr<Button> _button;

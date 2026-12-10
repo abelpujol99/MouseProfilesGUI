@@ -1,7 +1,7 @@
 #include "Managers/Gestures/ClickableManager.h"
 
 #include "Utilities/UI/Boundaries.h"
-#include "UI/Helpers/IClickable.h"
+#include "UI/Interactions/IClickable.h"
 
 std::unique_ptr<ClickableManager> ClickableManager::_clickableManagerInstance {nullptr};
 
@@ -19,9 +19,7 @@ void ClickableManager::OnClick(const ImVec2& mousePosition) const
 {
     for (auto clickable : _clickables)
     {
-        if (!clickable->CanBeClicked() ||
-            !Utilities::Boundaries::IsPositionInsideBoundaries(mousePosition, clickable->GetParentPosition(),
-                clickable->GetParentBottomRightPosition()))
+        if (!clickable->CanBeClicked(mousePosition))
         {
             continue;
         }

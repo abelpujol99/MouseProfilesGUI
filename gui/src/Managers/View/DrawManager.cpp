@@ -1,14 +1,12 @@
 #include "Managers/View/DrawManager.h"
 
+#include <utility>
+
 DrawManager* DrawManager::_drawManagerInstance {nullptr};
 
 DrawManager::DrawManager()
 {
-    _devicesView = std::make_unique<DevicesView>(true);
-    _deviceProfilesView = std::make_unique<DeviceProfilesView>(true);
-    _profileView = std::make_unique<ProfileView>(true);
-
-    _currentView = _devicesView.get();
+    _currentView = &_devicesView;
     _currentView->Enable();
 }
 
@@ -30,28 +28,28 @@ DrawManager& DrawManager::GetInstance()
 void DrawManager::EnableDevicesView()
 {
     _currentView->Disable();
-    _currentView = _devicesView.get();
+    _currentView = &_devicesView;
     _currentView->Enable();
 }
 
 void DrawManager::EnableDeviceProfilesView(std::string deviceName)
 {
     _currentView->Disable();
-    _deviceProfilesView->SetTitle(deviceName);
-    _currentView = _deviceProfilesView.get();
+    _deviceProfilesView.SetTitle(std::move(deviceName));
+    _currentView = &_deviceProfilesView;
     _currentView->Enable();
 }
 
 void DrawManager::EnableProfileView(std::string deviceName, uint8_t profileIndex)
 {
     _currentView->Disable();
-    _profileView->SetDeviceName(std::move(deviceName));
-    _profileView->SetProfileIndex(profileIndex);
-    _currentView = _profileView.get();
+    _profileView.SetDeviceName(std::move(deviceName));
+    _profileView.SetProfileIndex(profileIndex);
+    _currentView = &_profileView;
     _currentView->Enable();
 }
 
-void DrawManager::DrawElements(ImDrawList* drawList)
+void DrawManager::DrawElements(ImDrawList* drawList) const
 {
     _currentView->Draw(drawList);
 }

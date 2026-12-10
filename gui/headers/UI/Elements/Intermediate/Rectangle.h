@@ -1,4 +1,6 @@
 #pragma once
+#include <memory>
+
 #include "ColorDefines.h"
 #include "UI/Elements/Base/DrawableComponent.h"
 
@@ -10,15 +12,11 @@ class Rectangle : public DrawableComponent
 {
 public:
 
-    Rectangle(RectangleData&& rectangleData, bool isHidden);
+    Rectangle(RectangleData&& rectangleData);
 
     Rectangle(const Rectangle& other);
 
     ~Rectangle() override = default;
-
-    void Enable() override;
-
-    void Disable() override;
 
     [[nodiscard]] std::unique_ptr<Rectangle> Clone() const;
 
@@ -38,32 +36,20 @@ private:
 };
 
 template <DerivedFromDrawRectangleStrategy TDrawRectangleStrategy>
-Rectangle<TDrawRectangleStrategy>::Rectangle(RectangleData&& rectangleData, bool isHidden) :
-    DrawableComponent(isHidden), _drawRectangleStrategy(std::make_unique<TDrawRectangleStrategy>()), _color(rectangleData.color),
+Rectangle<TDrawRectangleStrategy>::Rectangle(RectangleData&& rectangleData) :
+    DrawableComponent(), _drawRectangleStrategy(std::make_unique<TDrawRectangleStrategy>()), _color(rectangleData.color),
     _currentColor(_color), _rounding(rectangleData.rounding), _thickness(rectangleData.thickness)
 {}
 
 template <DerivedFromDrawRectangleStrategy TDrawRectangleStrategy>
 Rectangle<TDrawRectangleStrategy>::Rectangle(const Rectangle& other) :
-    DrawableComponent(true),
+    DrawableComponent(),
     _drawRectangleStrategy(std::make_unique<TDrawRectangleStrategy>()),
     _color(other._color),
     _currentColor(other._currentColor),
     _rounding(other._rounding),
     _thickness(other._thickness)
 {}
-
-template <DerivedFromDrawRectangleStrategy TDrawRectangleStrategy>
-void Rectangle<TDrawRectangleStrategy>::Enable()
-{
-    _currentColor = _color;
-}
-
-template <DerivedFromDrawRectangleStrategy TDrawRectangleStrategy>
-void Rectangle<TDrawRectangleStrategy>::Disable()
-{
-    _currentColor = GRAY;
-}
 
 template <DerivedFromDrawRectangleStrategy TDrawRectangleStrategy>
 std::unique_ptr<Rectangle<TDrawRectangleStrategy>> Rectangle<TDrawRectangleStrategy>::Clone() const
@@ -74,10 +60,11 @@ std::unique_ptr<Rectangle<TDrawRectangleStrategy>> Rectangle<TDrawRectangleStrat
 template <DerivedFromDrawRectangleStrategy TDrawRectangleStrategy>
 void Rectangle<TDrawRectangleStrategy>::Draw(ImDrawList* drawList)
 {
-    if (IsHidden())
+    if (_isHidden)
     {
         return;
     }
 
-    _drawRectangleStrategy->DrawRectangle(drawList, GetParentPosition(), GetParentBottomRightPosition(), _currentColor, _rounding, _thickness);
+    _drawRectangleStrategy->DrawRectangle(drawList, _parentTransform->position, _parentTransform->bottomRightPosition,
+        _currentColor, _rounding, _thickness);
 }

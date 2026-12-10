@@ -1,39 +1,28 @@
 #pragma once
-#include <memory>
 
-#include "UI/Helpers/IDrawable.h"
+#include "imgui.h"
 
-class BaseDisplay : public IDrawable
+#include "UI/Elements/Base/Transform.h"
+
+class BaseDisplay
 {
 public:
 
-    ~BaseDisplay() override = default;
+    virtual ~BaseDisplay() = default;
 
-    virtual void SetIsHidden(bool isHidden);
+    virtual void SetParentTransform(Transform* parentTransform);
 
-    [[nodiscard]] bool IsHidden() const;
+    virtual void Enable();
 
-    [[nodiscard]] ImVec2 GetParentSize() const override;
+    virtual void Disable();
 
-    virtual void Enable() = 0;
-
-    virtual void Disable() = 0;
+    virtual void Draw(ImDrawList* drawList) = 0;
 
 protected:
 
-    BaseDisplay(bool isHidden);
-
-    virtual void SetParentSizePointer(ImVec2* parentSizePointer);
-
-    virtual void SetIsParentHiddenPointer(bool* isParentHiddenPointer);
-
-    std::unique_ptr<bool> _mustBeHidden;
-
-private:
+    BaseDisplay() = default;
 
     bool _isHidden;
 
-    bool* _isParentHidden {nullptr};
-
-    ImVec2* _parentSize {nullptr};
+    const Transform* _parentTransform;
 };

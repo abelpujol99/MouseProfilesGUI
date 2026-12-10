@@ -1,6 +1,6 @@
 #pragma once
 #include "Strategies/DrawStrategy/Rectangle/DrawFilledRectangle.h"
-#include "UI/Helpers/IClickable.h"
+#include "UI/Interactions/IClickable.h"
 
 #include "UI/Elements/Intermediate/Rectangle.h"
 #include "../Intermediate/Text.h"
@@ -10,13 +10,11 @@ class Button : public DrawableComponent, public IClickable
 
 public:
 
-    Button(std::function<void()>&& action, bool isHidden);
+    Button(std::function<void()>&& action);
 
     Button(const Button& other);
 
     ~Button() noexcept override;
-
-    void SetIsHidden(bool isHidden) override;
 
     void SetRectangle(std::unique_ptr<Rectangle<DrawFilledRectangle>>&& foregroundRectangle);
 
@@ -24,16 +22,11 @@ public:
 
     void SetText(std::string&& text) const;
 
-    void SetParentState(ImVec2* parentPositionPointer, ImVec2* parentBottomRightPositionPointer, ImVec2* parentSizePointer,
-        bool* isParentHiddenPointer) override;
+    void SetParentTransform(Transform* parentTransform) override;
 
     void OnParentSizeUpdated() override;
 
-    [[nodiscard]] ImVec2 GetParentPosition() const override;
-
-    [[nodiscard]] ImVec2 GetParentBottomRightPosition() const override;
-
-    [[nodiscard]] bool CanBeClicked() const override;
+    [[nodiscard]] bool CanBeClicked(const ImVec2& mousePosition) const override;
 
     void SetAction(std::function<void()>&& action);
 

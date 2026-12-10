@@ -7,12 +7,13 @@
 #include "Factory/DrawableFactory.h"
 #include "Managers/Gestures/ScrollableManager.h"
 #include "Utilities/Math.h"
+#include "Utilities/UI/Boundaries.h"
 
 RecycleView::RecycleView(uint8_t viewsPerRow, ImVec2&& marginBetweenViews, ImVec2&& rowsSize, uint8_t bufferRows,
     std::function<void(RectDrawable*)>&& addDefault, std::function<void()> removeLastView,
-    RecycleViewActions&& devicesPresenterActions, bool isHidden) :
-        DrawableComponent(isHidden), _viewsPerRow(viewsPerRow), _marginBetweenViews({marginBetweenViews.x / _viewsPerRow, marginBetweenViews.y}),
-        _rowsSize(std::move(rowsSize)), _bufferRows(bufferRows * 2), _widthPerView(1 / static_cast<float>(_viewsPerRow)),
+    RecycleViewActions&& devicesPresenterActions) :
+        DrawableComponent(), _viewsPerRowCount(viewsPerRow), _marginBetweenViews({marginBetweenViews.x / _viewsPerRowCount, marginBetweenViews.y}),
+        _rowsSize(std::move(rowsSize)), _bufferRows(bufferRows * 2), _widthPerView(1 / static_cast<float>(_viewsPerRowCount)),
         _addDefault(std::move(addDefault)), _removeLastViewComponents(std::move(removeLastView)), _devicesPresenterActions(std::move(devicesPresenterActions))
 {
     CreateRow({0, -(_rowsSize.y + _marginBetweenViews.y)});
@@ -28,39 +29,16 @@ RecycleView::~RecycleView() noexcept
     RecycleView::Disable();
 }
 
-void RecycleView::SetIsHidden(bool isHidden)
+void RecycleView::SetParentTransform(Transform* parentTransform)
 {
-    DrawableComponent::SetIsHidden(isHidden);
-
-    isHidden ? Disable() : Enable();
-
-    for (auto&& row : _rows)
-    {
-        row->SetIsHidden(isHidden);
-    }
-}
-
-void RecycleView::SetParentState(ImVec2* parentPositionPointer, ImVec2* parentBottomRightPositionPointer,
-    ImVec2* parentSizePointer, bool* isParentHiddenPointer)
-{
-    DrawableComponent::SetParentState(parentPositionPointer, parentBottomRightPositionPointer, parentSizePointer, isParentHiddenPointer);
+    DrawableComponent::SetParentTransform(parentTransform);
 
     UpdateResizableDrawablesCount();
 }
 
-ImVec2 RecycleView::GetParentPosition() const
-{
-    return DrawableComponent::GetParentPosition();
-}
-
-ImVec2 RecycleView::GetParentBottomRightPosition() const
-{
-    return DrawableComponent::GetParentBottomRightPosition();
-}
-
 void RecycleView::OnParentPositionUpdated()
 {
-    *_position = GetParentPosition();
+    _transform.position = _parentTransform->position;
 
     for (auto&& row : _rows)
     {
@@ -70,7 +48,7 @@ void RecycleView::OnParentPositionUpdated()
 
 void RecycleView::OnParentBottomRightPositionUpdated()
 {
-    *_bottomRightPosition = GetParentBottomRightPosition();
+    _transform.bottomRightPosition = _parentTransform->bottomRightPosition;
 
     for (auto&& row : _rows)
     {
@@ -80,9 +58,7 @@ void RecycleView::OnParentBottomRightPositionUpdated()
 
 void RecycleView::OnParentSizeUpdated()
 {
-    *_size = GetParentSize();
-
-    _devicesPresenterActions.ExecuteOnUpdateSize(_size->y);
+    _devicesPresenterActions.ExecuteOnUpdateSize(_transform.GetSize().y);
 
     for (auto&& row : _rows)
     {
@@ -94,7 +70,7 @@ void RecycleView::OnParentSizeUpdated()
 
 void RecycleView::UpdateResizableDrawablesCount()
 {
-    float parentSizeY {GetParentSize().y};
+    float parentSizeY {_parentTransform->GetSize().y};
 
     int slots {_bufferRows};
 
@@ -127,42 +103,44 @@ void RecycleView::UpdateResizableDrawablesCount()
         _rows.shrink_to_fit();
     }
 
-    _devicesPresenterActions.ExecuteOnUpdateRowsCount(_rows.size() * _viewsPerRow);
+    _devicesPresenterActions.ExecuteOnUpdateRowsCount(_rows.size() * _viewsPerRowCount);
 }
 
 void RecycleView::CreateRow(ImVec2&& lastRowPosition)
 {
-    std::unique_ptr<RectDrawable> row {DrawableFactory::CreateRectDrawable(RectDrawableData{ANCHORS_TOP_STRETCH, PIVOT_TOP_CENTER,
-        {lastRowPosition.x, lastRowPosition.y + _rowsSize.y}, {_rowsSize.x, _rowsSize.y}}, false)};
+    std::unique_ptr<RectDrawable> row {std::make_unique<RectDrawable>(RectDrawableData{ANCHORS_TOP_STRETCH, PIVOT_TOP_CENTER,
+        {lastRowPosition.x, lastRowPosition.y + _rowsSize.y}, {_rowsSize.x, _rowsSize.y}})};
 
-    _views.emplace(row.get(), std::vector<RectDrawable*>{});
+    _viewsPerRow.emplace(row.get(), std::vector<RectDrawable*>{});
 
-    for (uint8_t i {0}; i < _viewsPerRow; ++i)
+    for (uint8_t i {0}; i < _viewsPerRowCount; ++i)
     {
-        std::unique_ptr<RectDrawable> view {DrawableFactory::CreateRectDrawable(RectDrawableData{
+        std::unique_ptr<RectDrawable> view {std::make_unique<RectDrawable>(RectDrawableData{
             Anchors{{i * _widthPerView + _marginBetweenViews.x, _marginBetweenViews.y},
                 {(i + 1) * _widthPerView - _marginBetweenViews.x, 1 - _marginBetweenViews.y}}, PIVOT_MIDDLE_CENTER,
-                {0, 0}, {0, 0}}, false)};
+                {0, 0}, {0, 0}})};
 
         _addDefault(view.get());
 
-        _views.at(row.get()).push_back(view.get());
+        _viewsPerRow.at(row.get()).push_back(view.get());
 
         row->AddRectDrawable(std::move(view));
     }
 
-    row->SetParentState(_position.get(), _bottomRightPosition.get(), _size.get(), _mustBeHidden.get());
+    row->SetParentTransform(&_transform);
+
+    row->Enable();
 
     _rows.push_back(std::move(row));
 }
 
 void RecycleView::DeleteLastRow()
 {
-    _views.erase(_rows.back().get());
+    _viewsPerRow.erase(_rows.back().get());
 
     _rows.pop_back();
 
-    for (uint8_t i{0}; i < _viewsPerRow; ++i)
+    for (uint8_t i{0}; i < _viewsPerRowCount; ++i)
     {
         _removeLastViewComponents();
     }
@@ -170,6 +148,8 @@ void RecycleView::DeleteLastRow()
 
 void RecycleView::Enable()
 {
+    BaseDisplay::Enable();
+
     ScrollableManager::GetInstance().AddScrollable(this);
 
     for (auto&& row : _rows)
@@ -180,6 +160,8 @@ void RecycleView::Enable()
 
 void RecycleView::Disable()
 {
+    BaseDisplay::Disable();
+
     ScrollableManager::GetInstance().RemoveScrollable(this);
 
     for (auto&& row : _rows)
@@ -188,9 +170,11 @@ void RecycleView::Disable()
     }
 }
 
-bool RecycleView::CanBeScrolled()
+bool RecycleView::CanBeScrolled(const ImVec2& mousePosition)
 {
-    return !IsHidden();
+    return !_isHidden &&
+        Utilities::Boundaries::IsPositionInsideBoundaries(mousePosition, _parentTransform->position,
+                _parentTransform->bottomRightPosition);
 }
 
 void RecycleView::Scroll(float scrollValue)
@@ -223,7 +207,7 @@ void RecycleView::HandleMove()
 
     const float upperBound {-_rowsSize.y * halfBufferSlots};
 
-    const float lowerBound {_size->y + _rowsSize.y * halfBufferSlots};
+    const float lowerBound {_transform.GetSize().y + _rowsSize.y * halfBufferSlots};
 
     const size_t rowsCount {_rows.size()};
 
@@ -258,7 +242,7 @@ void RecycleView::HandleMove()
 
 void RecycleView::Draw(ImDrawList* drawList)
 {
-    if (IsHidden())
+    if (_isHidden)
     {
         return;
     }

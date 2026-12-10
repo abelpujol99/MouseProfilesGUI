@@ -1,5 +1,7 @@
 #pragma once
-#include "UI/Elements/Base/DrawableTransform.h"
+#include <memory>
+
+#include "UI/Elements/Base/Transform.h"
 
 #include <set>
 
@@ -9,16 +11,15 @@
 #include "Utilities/UI/Pivot.h"
 #include "Utilities/Concepts/Pointer.h"
 
-class RectDrawable : public BaseDrawable, public DrawableTransform
+class RectDrawable : public BaseDisplay
 {
 public:
 
-    RectDrawable(RectDrawableData&& rectDrawableData, bool isHidden);
+    RectDrawable(RectDrawableData&& rectDrawableData);
 
     ~RectDrawable() override = default;
 
-    void SetParentState(ImVec2* parentPositionPointer, ImVec2* parentBottomRightPositionPointer, ImVec2* parentSizePointer,
-        bool* isParentHiddenPointer) override;
+    void SetParentTransform(Transform* parentTransform) override;
 
     void SetAnchors(Anchors&& anchors);
 
@@ -32,7 +33,7 @@ public:
 
     [[nodiscard]] ImVec2 GetSize() const;
 
-    void UpdatePosition() const;
+    void UpdatePosition();
 
     void UpdateSize() const;
 
@@ -42,7 +43,7 @@ public:
 
     void RemoveRectDrawable(RectDrawable* rectDrawable);
 
-    void ClearRectDrawables();
+    void RemoveRectDrawables();
 
     void AddDrawableComponent(DrawableComponent* drawableComponent);
 
@@ -52,7 +53,7 @@ public:
 
     void UpdateRectDrawables();
 
-    void ClearDrawableComponents();
+    void RemoveDrawableComponents();
 
     void Enable() override;
 
@@ -84,6 +85,8 @@ private:
 
     template<Pointer TDrawablePointer>
     static void DrawDrawables(const std::set<TDrawablePointer>& drawables, ImDrawList* drawList);
+
+    Transform _transform;
 
     Anchors _anchors;
 

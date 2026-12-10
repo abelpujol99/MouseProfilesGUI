@@ -1,7 +1,8 @@
 #pragma once
-#include "BaseDrawable.h"
 
-class DrawableComponent : public BaseDrawable
+#include "UI/Elements/Base/BaseDisplay.h"
+
+class DrawableComponent : public BaseDisplay
 {
 public:
 
@@ -15,6 +16,6 @@ public:
 
 protected:
 
-    DrawableComponent(bool isHidden);
+    DrawableComponent() = default;
 
 };

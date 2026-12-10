@@ -23,7 +23,7 @@ public:
 
     void EnableProfileView(std::string deviceName, uint8_t profileIndex);
 
-    void DrawElements(ImDrawList* drawList);
+    void DrawElements(ImDrawList* drawList) const;
 
 private:
 
@@ -33,7 +33,7 @@ private:
 
     BaseView* _currentView;
 
-    std::unique_ptr<DevicesView> _devicesView;
-    std::unique_ptr<DeviceProfilesView> _deviceProfilesView;
-    std::unique_ptr<ProfileView> _profileView;
+    DevicesView _devicesView;
+    DeviceProfilesView _deviceProfilesView;
+    ProfileView _profileView;
 };

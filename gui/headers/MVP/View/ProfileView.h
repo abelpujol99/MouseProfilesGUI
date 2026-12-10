@@ -14,7 +14,7 @@ class ProfileView : public BaseView
 {
 public:
 
-    ProfileView(bool isHidden);
+    ProfileView();
 
     ~ProfileView() override = default;
 

@@ -1,13 +1,14 @@
 #include "UI/Elements/Advanced/Button.h"
 
 #include "Managers/Gestures/ClickableManager.h"
+#include "Utilities/UI/Boundaries.h"
 
-Button::Button(std::function<void()>&& action, bool isHidden) :
-        DrawableComponent(isHidden), _action(action)
+Button::Button(std::function<void()>&& action) :
+        DrawableComponent(), _action(action)
 {}
 
 Button::Button(const Button& other) :
-    DrawableComponent(true),
+    DrawableComponent(),
     _rectangle(other._rectangle->Clone()),
     _text(other._text->Clone()),
     _action(other._action)
@@ -16,17 +17,6 @@ Button::Button(const Button& other) :
 Button::~Button() noexcept
 {
     Button::Unsubscribe();
-}
-
-void Button::SetIsHidden(bool isHidden)
-{
-    DrawableComponent::SetIsHidden(isHidden);
-
-    _rectangle->SetIsHidden(isHidden);
-
-    _text->SetIsHidden(isHidden);
-
-    isHidden ? Disable() : Enable();
 }
 
 void Button::SetRectangle(std::unique_ptr<Rectangle<DrawFilledRectangle>>&& foregroundRectangle)
@@ -44,29 +34,20 @@ void Button::SetText(std::string&& text) const
     _text->SetText(text);
 }
 
-void Button::SetParentState(ImVec2* parentPositionPointer, ImVec2* parentBottomRightPositionPointer,
-    ImVec2* parentSizePointer, bool* isParentHiddenPointer)
+void Button::SetParentTransform(Transform* parentTransform)
 {
-    BaseDrawable::SetParentState(parentPositionPointer, parentBottomRightPositionPointer, parentSizePointer, isParentHiddenPointer);
+    DrawableComponent::SetParentTransform(parentTransform);
 
-    _rectangle->SetParentState(parentPositionPointer, parentBottomRightPositionPointer, parentSizePointer, isParentHiddenPointer);
+    _rectangle->SetParentTransform(parentTransform);
 
-    _text->SetParentState(parentPositionPointer, parentBottomRightPositionPointer, parentSizePointer, isParentHiddenPointer);
+    _text->SetParentTransform(parentTransform);
 }
 
-ImVec2 Button::GetParentPosition() const
+bool Button::CanBeClicked(const ImVec2& mousePosition) const
 {
-    return DrawableComponent::GetParentPosition();
-}
-
-ImVec2 Button::GetParentBottomRightPosition() const
-{
-    return DrawableComponent::GetParentBottomRightPosition();
-}
-
-bool Button::CanBeClicked() const
-{
-    return !IsHidden();
+    return !_isHidden &&
+        Utilities::Boundaries::IsPositionInsideBoundaries(mousePosition, _parentTransform->position,
+                _parentTransform->bottomRightPosition);
 }
 
 void Button::SetAction(std::function<void()>&& action)
@@ -91,6 +72,8 @@ void Button::Unsubscribe()
 
 void Button::Enable()
 {
+    BaseDisplay::Enable();
+
     Subscribe();
 
     _rectangle->Enable();
@@ -100,6 +83,8 @@ void Button::Enable()
 
 void Button::Disable()
 {
+    BaseDisplay::Disable();
+
     Unsubscribe();
 
     _rectangle->Disable();
@@ -114,7 +99,7 @@ std::unique_ptr<Button> Button::Clone() const
 
 void Button::Draw(ImDrawList* drawList)
 {
-    if (IsHidden())
+    if (_isHidden)
     {
         return;
     }

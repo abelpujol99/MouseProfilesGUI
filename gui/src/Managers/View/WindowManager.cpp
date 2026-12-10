@@ -46,6 +46,20 @@ void WindowManager::Update()
     {
         GLFWManager::PrepareWindow();
 
+        /*ImGui::SetNextWindowPos(ImVec2(0, 0));
+        ImGui::SetNextWindowSize(ImGui::GetIO().DisplaySize);
+
+        ImGui::Begin("MainUI",
+            nullptr,
+            ImGuiWindowFlags_NoDecoration |
+            ImGuiWindowFlags_NoBackground |
+            ImGuiWindowFlags_NoMove |
+            ImGuiWindowFlags_NoSavedSettings);
+
+        ImGui::End();*/
+
+        //ImGui::GetWindowDrawList()
+
         drawManager.DrawElements(ImGui::GetBackgroundDrawList());
 
         RenderWindow();
@@ -77,7 +91,7 @@ std::function<void(WindowSize)>* WindowManager::SubscribeToSizeObserver(std::fun
     return _sizeObserver.Subscribe(std::move(action));
 }
 
-void WindowManager::UnsubscribeToSizeObserver(std::function<void(WindowSize)>*&& weakAction)
+void WindowManager::UnsubscribeToSizeObserver(std::function<void(WindowSize)>*&& action)
 {
-    _sizeObserver.Unsubscribe(std::move(weakAction));
+    _sizeObserver.Unsubscribe(std::move(action));
 }

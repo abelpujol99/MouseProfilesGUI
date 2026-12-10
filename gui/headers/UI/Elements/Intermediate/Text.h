@@ -9,16 +9,29 @@
 
 class Text : public DrawableComponent
 {
+private:
+
+    struct Word
+    {
+        std::string text;
+        float referenceWidth;
+    };
+
+    struct Line
+    {
+        std::string text;
+        float width;
+    };
+
 public:
 
-    Text(TextData&& textData, bool isHidden = false);
+    Text(TextData&& textData);
 
     Text(const Text& other);
 
     ~Text() override = default;
 
-    void SetParentState(ImVec2* parentPositionPointer, ImVec2* parentBottomRightPositionPointer, ImVec2* parentSizePointer,
-        bool* isParentHiddenPointer) override;
+    void SetParentTransform(Transform* parentTransform) override;
 
     void OnParentSizeUpdated() override;
 
@@ -44,27 +57,11 @@ public:
 
     [[nodiscard]] std::string GetText() const;
 
-    void Enable() override;
-
-    void Disable() override;
-
     [[nodiscard]] std::unique_ptr<Text> Clone() const;
 
     void Draw(ImDrawList* drawList) override;
 
 private:
-
-    struct Word
-    {
-        std::string text;
-        float referenceWidth;
-    };
-
-    struct Line
-    {
-        std::string text;
-        float width;
-    };
 
     void UpdateRelativePosition();
 

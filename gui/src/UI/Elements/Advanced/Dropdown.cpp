@@ -6,19 +6,19 @@
 
 Dropdown::Dropdown(std::unique_ptr<Button>&& button, std::unique_ptr<RectDrawable>&& recycleViewContainer,
     std::unique_ptr<RecycleView>&& recycleView, bool isHidden) :
-        DrawableComponent(isHidden), _button(std::move(button)), _recycleViewContainer(std::move(recycleViewContainer)),
+        DrawableComponent(), _button(std::move(button)), _recycleViewContainer(std::move(recycleViewContainer)),
         _recycleView(std::move(recycleView))
 {
     _button->SetAction([&]() {
-        _recycleViewContainer->SetIsHidden(false);
+        _recycleViewContainer->Enable();
     });
 
     _recycleViewContainer->AddDrawableComponent(_recycleView.get());
 
-    _button->SetParentState(_position.get(), _bottomRightPosition.get(), _size.get(), _mustBeHidden.get());
-    _recycleViewContainer->SetParentState(_position.get(), _bottomRightPosition.get(), _size.get(), _mustBeHidden.get());
+    _button->SetParentTransform(&_transform);
+    _recycleViewContainer->SetParentTransform(&_transform);
 
-    _rectangle = DrawableFactory::CreateRectangle<DrawFilledRectangle>(RectangleData{GRAY, LOW_ROUNDING, THIN_BORDER}, false);
+    _rectangle = std::make_unique<Rectangle<DrawFilledRectangle>>(RectangleData{GRAY, LOW_ROUNDING, THIN_BORDER});
     _recycleViewContainer->AddDrawableComponent(_rectangle.get());
 }
 
@@ -48,7 +48,7 @@ void Dropdown::OnParentPositionUpdated()
 {
     DrawableComponent::OnParentPositionUpdated();
 
-    *_position = GetParentPosition();
+    _transform.position = _parentTransform->position;
 
     _recycleViewContainer->UpdateAttributes();
 }
@@ -57,7 +57,7 @@ void Dropdown::OnParentBottomRightPositionUpdated()
 {
     DrawableComponent::OnParentBottomRightPositionUpdated();
 
-    *_bottomRightPosition = GetParentBottomRightPosition();
+    _transform.bottomRightPosition = _parentTransform->bottomRightPosition;
 
     _recycleViewContainer->UpdateAttributes();
 }
@@ -66,14 +66,12 @@ void Dropdown::OnParentSizeUpdated()
 {
     DrawableComponent::OnParentSizeUpdated();
 
-    *_size = GetParentSize();
-
     _recycleViewContainer->UpdateAttributes();
 }
 
 void Dropdown::Draw(ImDrawList* drawList)
 {
-    if (IsHidden())
+    if (_isHidden)
     {
         return;
     }

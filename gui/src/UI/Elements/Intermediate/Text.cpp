@@ -9,8 +9,8 @@
 #define MAX_ITERATIONS 10
 #define BASE_FONT_SIZE 100
 
-Text::Text(TextData&& textData, bool isHidden) :
-        DrawableComponent(isHidden), _text(textData.text),
+Text::Text(TextData&& textData) :
+        DrawableComponent(), _text(textData.text),
         _horizontalAlignment(textData.horizontalAlignment), _verticalAlignment(textData.verticalAlignment),
         _fontFamily(FontFactory::GetInstance().GetFontFamily(textData.fontFamily)), _minimumFontSize(textData.minimumFontSize),
         _maximumFontSize(textData.maximumFontSize), _color(textData.color), _currentColor(_color), _padding(textData.padding),
@@ -23,7 +23,7 @@ Text::Text(TextData&& textData, bool isHidden) :
 }
 
 Text::Text(const Text& other) :
-    DrawableComponent(true),
+    DrawableComponent(),
     _text(other._text),
     _horizontalAlignment(other._horizontalAlignment),
     _verticalAlignment(other._verticalAlignment),
@@ -40,10 +40,9 @@ Text::Text(const Text& other) :
     TextToWords();
 }
 
-void Text::SetParentState(ImVec2* parentPositionPointer, ImVec2* parentBottomRightPositionPointer,
-    ImVec2* parentSizePointer, bool* isParentHiddenPointer)
+void Text::SetParentTransform(Transform* parentTransform)
 {
-    DrawableComponent::SetParentState(parentPositionPointer, parentBottomRightPositionPointer, parentSizePointer, isParentHiddenPointer);
+    DrawableComponent::SetParentTransform(parentTransform);
 
     UpdateMeasures();
 }
@@ -126,38 +125,38 @@ void Text::UpdateRelativePosition()
     if (_horizontalAlignment == TextHorizontalAlignments::LEFT)
     {
         _getPositionXAction = [&](Line line) {
-            return GetParentPosition().x;
+            return _parentTransform->position.x;
         };
     }
     else if (_horizontalAlignment == TextHorizontalAlignments::CENTER)
     {
         _getPositionXAction = [&](Line line) {
-            return GetParentPosition().x + GetParentSize().x / 2 - line.width / 2;
+            return _parentTransform->position.x + _parentTransform->GetSize().x / 2 - line.width / 2;
         };
     }
     else if (_horizontalAlignment == TextHorizontalAlignments::RIGHT)
     {
         _getPositionXAction = [&](Line line) {
-            return GetParentPosition().x + GetParentSize().x - line.width;
+            return _parentTransform->position.x + _parentTransform->GetSize().x - line.width;
         };
     }
 
     if (_verticalAlignment == TextVerticalAlignments::TOP)
     {
         _getPositionYAction = [&]() {
-            return GetParentPosition().y;
+            return _parentTransform->position.y;
         };
     }
     else if (_verticalAlignment == TextVerticalAlignments::MIDDLE)
     {
         _getPositionYAction = [&]() {
-            return GetParentPosition().y + GetParentSize().y / 2 - _textHeight * _lines.size() / 2;
+            return _parentTransform->position.y + _parentTransform->GetSize().y / 2 - _textHeight * _lines.size() / 2;
         };
     }
     else if (_verticalAlignment == TextVerticalAlignments::BOTTOM)
     {
         _getPositionYAction = [&]() {
-            return GetParentPosition().y + GetParentSize().y - _textHeight * _lines.size();
+            return _parentTransform->position.y + _parentTransform->GetSize().y - _textHeight * _lines.size();
         };
     }
 }
@@ -231,7 +230,7 @@ void Text::UpdateFontSize()
     float low {_minimumFontSize};
     float high {_maximumFontSize};
 
-    ImVec2 availableSpace {GetParentSize()};
+    ImVec2 availableSpace {_parentTransform->GetSize()};
 
     availableSpace.x -= _padding.leftPadding + _padding.rightPassing;
     availableSpace.y -= _padding.topPadding + _padding.bottomPadding;
@@ -273,9 +272,9 @@ bool Text::DoesLayoutFit(float fontSize)
         broadestLine = line.width;
     }
 
-    const float availableHeight {GetParentSize().y - _padding.topPadding - _padding.bottomPadding};
+    const float availableHeight {_parentTransform->GetSize().y - _padding.topPadding - _padding.bottomPadding};
 
-    const float availableWidth {GetParentSize().x - _padding.leftPadding - _padding.rightPassing};
+    const float availableWidth {_parentTransform->GetSize().x - _padding.leftPadding - _padding.rightPassing};
 
     return broadestLine <= availableWidth && tempLines.size() * lineHeight <= availableHeight;
 }
@@ -284,7 +283,7 @@ std::vector<Text::Line> Text::CreateLines(float fontSize)
 {
     std::vector<Line> lines;
 
-    const float availableWidth {GetParentSize().x - _padding.leftPadding - _padding.rightPassing};
+    const float availableWidth {_parentTransform->GetSize().x - _padding.leftPadding - _padding.rightPassing};
 
     std::string currentLine;
 
@@ -340,16 +339,6 @@ std::string Text::GetText() const
     return _text;
 }
 
-void Text::Enable()
-{
-    _currentColor = _color;
-}
-
-void Text::Disable()
-{
-    _currentColor = GRAY;
-}
-
 std::unique_ptr<Text> Text::Clone() const
 {
     return std::make_unique<Text>(*this);
@@ -357,7 +346,7 @@ std::unique_ptr<Text> Text::Clone() const
 
 void Text::Draw(ImDrawList* drawList)
 {
-    if (IsHidden())
+    if (_isHidden)
     {
         return;
     }

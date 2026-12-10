@@ -1,6 +1,6 @@
 #include "Managers/Gestures/SelectableManager.h"
 
-#include "UI/Helpers/ISelectable.h"
+#include "UI/Interactions/ISelectable.h"
 #include "Utilities/UI/Boundaries.h"
 
 std::unique_ptr<SelectableManager> SelectableManager::_selectableManagerInstance {nullptr};
@@ -19,10 +19,7 @@ void SelectableManager::OnSelect(const ImVec2& mousePosition)
 {
     for (auto selectable : _selectables)
     {
-        if (!selectable->CanBeSelected() ||
-            selectable == _currentSelection ||
-            !Utilities::Boundaries::IsPositionInsideBoundaries(mousePosition, selectable->GetParentPosition(),
-                selectable->GetParentBottomRightPosition()))
+        if (selectable == _currentSelection || !selectable->CanBeSelected(mousePosition))
         {
             continue;
         }

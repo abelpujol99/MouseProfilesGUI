@@ -2,76 +2,62 @@
 
 #include "Managers/View/WindowManager.h"
 
-BaseView::BaseView(bool isHidden) :
-        BaseDisplay(isHidden)
+BaseView::BaseView() : BaseDisplay()
 {
-    _onSizeChangeWeakAction = WindowManager::GetInstance().SubscribeToSizeObserver([&](WindowSize size) {
+    _onSizeChangeAction = WindowManager::GetInstance().SubscribeToSizeObserver([&](WindowSize size) {
 
-        if (static_cast<int>(_size->x) == size.width && static_cast<int>(_size->y) == size.height) {
+        if (static_cast<int>(_transform.GetSize().x) == size.width && static_cast<int>(_transform.GetSize().y) == size.height) {
             return;
         }
 
-        *_size = {static_cast<float>(size.width), static_cast<float>(size.height)};
+        _transform.bottomRightPosition = {static_cast<float>(size.width), static_cast<float>(size.height)};
 
-        *_bottomRightPosition = {_size->x, _size->y};
         UpdateRectDrawables();
     });
 }
 
 void BaseView::AddRectDrawable(std::unique_ptr<RectDrawable>&& rectDrawable)
 {
-    rectDrawable->SetParentState(_position.get(), _bottomRightPosition.get(), _size.get(), _mustBeHidden.get());
+    rectDrawable->SetParentTransform(&_transform);
 
-    _rectDrawables.push_front(std::move(rectDrawable));
+    _rectDrawables.emplace_back(std::move(rectDrawable));
 }
 
 void BaseView::RemoveRectDrawable(RectDrawable* rectDrawable)
 {
     auto itEnd {_rectDrawables.cend()};
 
-    auto itPrevious {_rectDrawables.before_begin()};
-
-    for (auto it{_rectDrawables.begin()}; it != itEnd; ++it)
+    for (auto it{_rectDrawables.begin()}; it != itEnd;)
     {
         if (it->get() != rectDrawable)
         {
-            itPrevious = it;
+            ++it;
             continue;
         }
 
-        _rectDrawables.erase_after(itPrevious);
+        it = _rectDrawables.erase(it);
 
         return;
     }
 }
 
-ImVec2 BaseView::GetParentPosition() const
+void BaseView::Enable()
 {
-    return {0, 0};
-}
+    BaseDisplay::Enable();
 
-ImVec2 BaseView::GetParentBottomRightPosition() const
-{
-    return {GetParentPosition().x + GetParentSize().x, GetParentPosition().y + GetParentSize().y};
-}
-
-ImVec2 BaseView::GetParentSize() const
-{
-    return *_size;
-}
-
-void BaseView::Draw(ImDrawList* drawList)
-{
-    if (*_mustBeHidden)
+    for (auto&& rectDrawable : _rectDrawables)
     {
-        return;
+        rectDrawable->Enable();
     }
+}
 
-    const auto itEnd{_rectDrawables.cend()};
+void BaseView::Disable()
+{
+    BaseDisplay::Disable();
 
-    for (auto it{_rectDrawables.begin()}; it != itEnd; ++it)
+    for (auto&& rectDrawable : _rectDrawables)
     {
-        (*it)->Draw(drawList);
+        rectDrawable->Disable();
     }
 }
 
@@ -82,5 +68,18 @@ void BaseView::UpdateRectDrawables() const
     for (auto it{_rectDrawables.begin()}; it != itEnd; ++it)
     {
         (*it)->UpdateAttributes();
+    }
+}
+
+void BaseView::Draw(ImDrawList* drawList)
+{
+    if (_isHidden)
+    {
+        return;
+    }
+
+    for (auto&& rectDrawable : _rectDrawables)
+    {
+        rectDrawable->Draw(drawList);
     }
 }

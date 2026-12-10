@@ -1,14 +1,12 @@
 #pragma once
 
-#include "IParentPosition.h"
-
-class ISelectable : public IParentPosition
+class ISelectable
 {
 public:
 
-    ~ISelectable() override = default;
+    virtual ~ISelectable() = default;
 
-    virtual bool CanBeSelected() = 0;
+    virtual bool CanBeSelected(const ImVec2& mousePosition) = 0;
 
     virtual void OnSelect() = 0;
 

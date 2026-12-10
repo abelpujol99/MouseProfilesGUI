@@ -1,31 +1,16 @@
 #include "UI/Elements/Base/BaseDisplay.h"
 
-BaseDisplay::BaseDisplay(bool isHidden) : _mustBeHidden(std::make_unique<bool>(isHidden)), _isHidden(isHidden)
-{}
-
-void BaseDisplay::SetIsHidden(bool isHidden)
+void BaseDisplay::SetParentTransform(Transform* parentTransform)
 {
-    _isHidden = isHidden;
-
-    *_mustBeHidden = _isHidden || *_isParentHidden;
+    _parentTransform = parentTransform;
 }
 
-bool BaseDisplay::IsHidden() const
+void BaseDisplay::Enable()
 {
-    return _isHidden || *_isParentHidden;
+    _isHidden = false;
 }
 
-void BaseDisplay::SetParentSizePointer(ImVec2* parentSizePointer)
+void BaseDisplay::Disable()
 {
-    _parentSize = parentSizePointer;
-}
-
-ImVec2 BaseDisplay::GetParentSize() const
-{
-    return *_parentSize;
-}
-
-void BaseDisplay::SetIsParentHiddenPointer(bool* isParentHiddenPointer)
-{
-    _isParentHidden = isParentHiddenPointer;
+    _isHidden = true;
 }

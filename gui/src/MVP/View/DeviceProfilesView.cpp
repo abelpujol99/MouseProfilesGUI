@@ -12,28 +12,28 @@
 #include "UI/Structs/TextData.h"
 #include "Themes/DeviceProfilesViewThemeDefines.h"
 
-DeviceProfilesView::DeviceProfilesView(bool isHidden) : BaseView(isHidden), _presenter(std::make_unique<DeviceProfilesPresenter>())
+DeviceProfilesView::DeviceProfilesView() : BaseView(), _presenter(std::make_unique<DeviceProfilesPresenter>())
 {
     _templateProfileButton = DrawableFactory::CreateButton(RectangleData{GRAY, LOW_ROUNDING, THIN_BORDER},
         TextData{"", TextHorizontalAlignments::CENTER, TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR,
-        TEXT_SIZE, SUB_TITLE_SIZE, WHITE, NO_PADDING}, [&](){}, false);
+        TEXT_SIZE, SUB_TITLE_SIZE, WHITE, NO_PADDING}, [&](){});
 
 
 #pragma region Top Bar
-    std::unique_ptr<RectDrawable> topBarRect{DrawableFactory::CreateRectDrawable(RectDrawableData{TOP_BAR_RECT_ANCHORS,
-        TOP_BAR_RECT_PIVOT,TOP_BAR_RECT_RELATIVE_POSITION, TOP_BAR_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> topBarRect{std::make_unique<RectDrawable>(RectDrawableData{TOP_BAR_RECT_ANCHORS,
+        TOP_BAR_RECT_PIVOT,TOP_BAR_RECT_RELATIVE_POSITION, TOP_BAR_RECT_SIZE})};
 
-    std::unique_ptr<RectDrawable> titleRect {DrawableFactory::CreateRectDrawable(RectDrawableData{TITLE_RECT_ANCHORS,
-        TITLE_RECT_PIVOT, TITLE_RECT_RELATIVE_POSITION, TITLE_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> titleRect {std::make_unique<RectDrawable>(RectDrawableData{TITLE_RECT_ANCHORS,
+        TITLE_RECT_PIVOT, TITLE_RECT_RELATIVE_POSITION, TITLE_RECT_SIZE})};
 
-    _title = DrawableFactory::CreateText(TextData{"", TextHorizontalAlignments::CENTER,
+    _title = std::make_unique<Text>(TextData{"", TextHorizontalAlignments::CENTER,
         TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR, TITLE_SIZE, MAIN_TITLE_SIZE, WHITE, NO_PADDING});
 
     titleRect->AddDrawableComponent(_title.get());
     topBarRect->AddRectDrawable(std::move(titleRect));
 
-    std::unique_ptr<RectDrawable> backButtonRect {DrawableFactory::CreateRectDrawable(RectDrawableData{BACK_BUTTON_RECT_ANCHORS,
-        BACK_BUTTON_RECT_PIVOT, BACK_BUTTON_RECT_RELATIVE_POSITION, BACK_BUTTON_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> backButtonRect {std::make_unique<RectDrawable>(RectDrawableData{BACK_BUTTON_RECT_ANCHORS,
+        BACK_BUTTON_RECT_PIVOT, BACK_BUTTON_RECT_RELATIVE_POSITION, BACK_BUTTON_RECT_SIZE})};
 
     _backButton = DrawableFactory::CreateButton(RectangleData{GRAY, LOW_ROUNDING, THIN_BORDER},
         TextData{"Back", TextHorizontalAlignments::CENTER, TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR,
@@ -41,7 +41,7 @@ DeviceProfilesView::DeviceProfilesView(bool isHidden) : BaseView(isHidden), _pre
             [&]()
             {
                 _presenter->OnPressBackButton();
-            }, false);
+            });
 
     backButtonRect->AddDrawableComponent(_backButton.get());
     topBarRect->AddRectDrawable(std::move(backButtonRect));
@@ -50,30 +50,30 @@ DeviceProfilesView::DeviceProfilesView(bool isHidden) : BaseView(isHidden), _pre
 
 #pragma region Current Profile
 
-    std::unique_ptr<RectDrawable> currentProfileRect {DrawableFactory::CreateRectDrawable(RectDrawableData{CURRENT_PROFILE_RECT_ANCHORS,
-        CURRENT_PROFILE_RECT_PIVOT, CURRENT_PROFILE_RECT_RELATIVE_POSITION, CURRENT_PROFILE_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> currentProfileRect {std::make_unique<RectDrawable>(RectDrawableData{CURRENT_PROFILE_RECT_ANCHORS,
+        CURRENT_PROFILE_RECT_PIVOT, CURRENT_PROFILE_RECT_RELATIVE_POSITION, CURRENT_PROFILE_RECT_SIZE})};
 
-    std::unique_ptr<RectDrawable> currentProfileTitleRect {DrawableFactory::CreateRectDrawable(RectDrawableData{CURRENT_PROFILE_TITLE_RECT_ANCHORS,
-        CURRENT_PROFILE_TITLE_RECT_PIVOT, CURRENT_PROFILE_TITLE_RECT_RELATIVE_POSITION, CURRENT_PROFILE_TITLE_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> currentProfileTitleRect {std::make_unique<RectDrawable>(RectDrawableData{CURRENT_PROFILE_TITLE_RECT_ANCHORS,
+        CURRENT_PROFILE_TITLE_RECT_PIVOT, CURRENT_PROFILE_TITLE_RECT_RELATIVE_POSITION, CURRENT_PROFILE_TITLE_RECT_SIZE})};
 
-    _currentProfileTitle = DrawableFactory::CreateText(TextData{"Current Profile", TextHorizontalAlignments::CENTER,
+    _currentProfileTitle = std::make_unique<Text>(TextData{"Current Profile", TextHorizontalAlignments::CENTER,
         TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR, SUB_TITLE_SIZE, TITLE_SIZE, WHITE, NO_PADDING});
 
     currentProfileTitleRect->AddDrawableComponent(_currentProfileTitle.get());
 
-    std::unique_ptr<RectDrawable> currentProfileNameRect {DrawableFactory::CreateRectDrawable(RectDrawableData{CURRENT_PROFILE_NAME_RECT_ANCHORS,
-        CURRENT_PROFILE_NAME_RECT_PIVOT, CURRENT_PROFILE_NAME_RECT_RELATIVE_POSITION, CURRENT_PROFILE_NAME_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> currentProfileNameRect {std::make_unique<RectDrawable>(RectDrawableData{CURRENT_PROFILE_NAME_RECT_ANCHORS,
+        CURRENT_PROFILE_NAME_RECT_PIVOT, CURRENT_PROFILE_NAME_RECT_RELATIVE_POSITION, CURRENT_PROFILE_NAME_RECT_SIZE})};
 
-    _currentProfileName = DrawableFactory::CreateText(TextData{"Name", TextHorizontalAlignments::CENTER,
+    _currentProfileName = std::make_unique<Text>(TextData{"Name", TextHorizontalAlignments::CENTER,
         TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR, TEXT_SIZE, SUB_TITLE_SIZE, WHITE, NO_PADDING});
 
     currentProfileNameRect->AddDrawableComponent(_currentProfileName.get());
 
-    std::unique_ptr<RectDrawable> currentProfileButtonsRect {DrawableFactory::CreateRectDrawable(RectDrawableData{CURRENT_PROFILE_BUTTONS_RECT_ANCHORS,
-        CURRENT_PROFILE_BUTTONS_RECT_PIVOT, CURRENT_PROFILE_BUTTONS_RECT_RELATIVE_POSITION, CURRENT_PROFILE_BUTTONS_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> currentProfileButtonsRect {std::make_unique<RectDrawable>(RectDrawableData{CURRENT_PROFILE_BUTTONS_RECT_ANCHORS,
+        CURRENT_PROFILE_BUTTONS_RECT_PIVOT, CURRENT_PROFILE_BUTTONS_RECT_RELATIVE_POSITION, CURRENT_PROFILE_BUTTONS_RECT_SIZE})};
 
-    std::unique_ptr<RectDrawable> currentProfileEditButtonRect {DrawableFactory::CreateRectDrawable(RectDrawableData{CURRENT_PROFILE_EDIT_BUTTON_RECT_ANCHORS,
-        CURRENT_PROFILE_EDIT_BUTTON_RECT_PIVOT, CURRENT_PROFILE_EDIT_BUTTON_RECT_RELATIVE_POSITION, CURRENT_PROFILE_EDIT_BUTTON_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> currentProfileEditButtonRect {std::make_unique<RectDrawable>(RectDrawableData{CURRENT_PROFILE_EDIT_BUTTON_RECT_ANCHORS,
+        CURRENT_PROFILE_EDIT_BUTTON_RECT_PIVOT, CURRENT_PROFILE_EDIT_BUTTON_RECT_RELATIVE_POSITION, CURRENT_PROFILE_EDIT_BUTTON_RECT_SIZE})};
 
     _editCurrentProfileButton = DrawableFactory::CreateButton(RectangleData{GRAY, LOW_ROUNDING, THIN_BORDER},
         TextData{"Edit", TextHorizontalAlignments::CENTER, TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR,
@@ -81,12 +81,12 @@ DeviceProfilesView::DeviceProfilesView(bool isHidden) : BaseView(isHidden), _pre
         [&]()
         {
             _presenter->OnPressEditButton();
-        }, false);
+        });
 
     currentProfileEditButtonRect->AddDrawableComponent(_editCurrentProfileButton.get());
 
-    std::unique_ptr<RectDrawable> currentProfileUnloadButtonRect {DrawableFactory::CreateRectDrawable(RectDrawableData{CURRENT_PROFILE_UNLOAD_BUTTON_RECT_ANCHORS,
-        CURRENT_PROFILE_UNLOAD_BUTTON_RECT_PIVOT, CURRENT_PROFILE_UNLOAD_BUTTON_RECT_RELATIVE_POSITION, CURRENT_PROFILE_UNLOAD_BUTTON_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> currentProfileUnloadButtonRect {std::make_unique<RectDrawable>(RectDrawableData{CURRENT_PROFILE_UNLOAD_BUTTON_RECT_ANCHORS,
+        CURRENT_PROFILE_UNLOAD_BUTTON_RECT_PIVOT, CURRENT_PROFILE_UNLOAD_BUTTON_RECT_RELATIVE_POSITION, CURRENT_PROFILE_UNLOAD_BUTTON_RECT_SIZE})};
 
     _unloadCurrentProfileButton = DrawableFactory::CreateButton(RectangleData{GRAY, LOW_ROUNDING, THIN_BORDER},
         TextData{"Unload", TextHorizontalAlignments::CENTER, TextVerticalAlignments::MIDDLE, FontFamilyTypes::ROBOTO_REGULAR,
@@ -94,7 +94,7 @@ DeviceProfilesView::DeviceProfilesView(bool isHidden) : BaseView(isHidden), _pre
         [&]()
         {
             _presenter->OnPressUnloadButton();
-        }, false);
+        });
 
     currentProfileUnloadButtonRect->AddDrawableComponent(_unloadCurrentProfileButton.get());
 
@@ -109,8 +109,8 @@ DeviceProfilesView::DeviceProfilesView(bool isHidden) : BaseView(isHidden), _pre
 
 #pragma region Profile Recycle View
 
-    std::unique_ptr<RectDrawable> profileRecycleViewRect {DrawableFactory::CreateRectDrawable(RectDrawableData{PROFILE_RECYCLE_VIEW_RECT_ANCHORS_SHRANK,
-        PROFILE_RECYCLE_VIEW_RECT_PIVOT, PROFILE_RECYCLE_VIEW_RECT_RELATIVE_POSITION, PROFILE_RECYCLE_VIEW_RECT_SIZE}, false)};
+    std::unique_ptr<RectDrawable> profileRecycleViewRect {std::make_unique<RectDrawable>(RectDrawableData{PROFILE_RECYCLE_VIEW_RECT_ANCHORS_SHRANK,
+        PROFILE_RECYCLE_VIEW_RECT_PIVOT, PROFILE_RECYCLE_VIEW_RECT_RELATIVE_POSITION, PROFILE_RECYCLE_VIEW_RECT_SIZE})};
 
     _profileRecycleViewRect = profileRecycleViewRect.get();
 
@@ -141,7 +141,7 @@ DeviceProfilesView::DeviceProfilesView(bool isHidden) : BaseView(isHidden), _pre
             {
                 _presenter->OnScroll(scrollValue);
             }
-        }, false);
+        });
 
     profileRecycleViewRect->AddDrawableComponent(_profilesRecycleView.get());
 
@@ -169,7 +169,7 @@ void DeviceProfilesView::SetTitle(std::string title)
 
 void DeviceProfilesView::Enable()
 {
-    *_mustBeHidden = false;
+    _isHidden = false;
 
     _backButton->Subscribe();
 
@@ -184,7 +184,7 @@ void DeviceProfilesView::Enable()
 
 void DeviceProfilesView::Disable()
 {
-    *_mustBeHidden = true;
+    _isHidden = true;
 
     _backButton->Unsubscribe();
 
@@ -214,10 +214,10 @@ void DeviceProfilesView::OnCurrentProfileUpdate()
 
     if (currentProfileName.empty())
     {
-        _currentProfileTitle->SetIsHidden(true);
-        _currentProfileName->SetIsHidden(true);
-        _editCurrentProfileButton->SetIsHidden(true);
-        _unloadCurrentProfileButton->SetIsHidden(true);
+        _currentProfileTitle->Disable();
+        _currentProfileName->Disable();
+        _editCurrentProfileButton->Disable();
+        _unloadCurrentProfileButton->Disable();
         _profileRecycleViewRect->SetAnchors(PROFILE_RECYCLE_VIEW_RECT_ANCHORS_EXPANDED);
         return;
     }
@@ -246,11 +246,11 @@ void DeviceProfilesView::OnProfilesRead()
             _presenter->OnPressRecycleViewButton(index);
         });
 
-        button.SetIsHidden(false);
+        button.Enable();
     }
 
     for (; i < buttonsInfo.size(); ++i)
     {
-        _profilesButtons.at(i)->SetIsHidden(true);
+        _profilesButtons.at(i)->Disable();
     }
 }

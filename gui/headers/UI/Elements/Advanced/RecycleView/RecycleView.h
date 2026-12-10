@@ -2,32 +2,25 @@
 
 #include <map>
 
-#include "UI/Helpers/IScrollable.h"
 #include "UI/Elements/Advanced/RecycleView/RecycleViewActions.h"
 #include "UI/Elements/Base/RectDrawable.h"
+#include "UI/Interactions/IScrollable.h"
 
 #define SCROLL_MULTIPLIER 10
 
-class RecycleView : public DrawableComponent, public DrawableTransform, public IScrollable
+class RecycleView : public DrawableComponent, public IScrollable
 {
 public:
 
     RecycleView(uint8_t viewsPerRow, ImVec2&& marginBetweenViews, ImVec2&& rowsSize, uint8_t bufferRows,
         std::function<void(RectDrawable*)>&& addDefault, std::function<void()> removeLastView,
-        RecycleViewActions&& devicesPresenterActions, bool isHidden = false);
+        RecycleViewActions&& devicesPresenterActions);
 
     ~RecycleView() noexcept override;
 
-    void SetIsHidden(bool isHidden) override;
+    void SetParentTransform(Transform* parentTransform) override;
 
-    void SetParentState(ImVec2* parentPositionPointer, ImVec2* parentBottomRightPositionPointer, ImVec2* parentSizePointer,
-        bool* isParentHiddenPointer) override;
-
-    [[nodiscard]] ImVec2 GetParentPosition() const override;
-
-    [[nodiscard]] ImVec2 GetParentBottomRightPosition() const override;
-
-    bool CanBeScrolled() override;
+    [[nodiscard]] bool CanBeScrolled(const ImVec2& mousePosition) override;
 
     void Scroll(float scrollValue) override;
 
@@ -59,7 +52,9 @@ private:
 
     void HandleMove();
 
-    uint8_t _viewsPerRow;
+    Transform _transform;
+
+    uint8_t _viewsPerRowCount;
 
     ImVec2 _marginBetweenViews;
 
@@ -71,13 +66,13 @@ private:
 
     std::vector<std::unique_ptr<RectDrawable>> _rows;
 
-    std::map<RectDrawable*, std::vector<RectDrawable*>> _views;
+    std::map<RectDrawable*, std::vector<RectDrawable*>> _viewsPerRow;
 
     float _currentScroll {0};
 
-    bool _isFirstItemPresent;
+    bool _isFirstItemPresent {false};
 
-    bool _isLastItemPresent;
+    bool _isLastItemPresent {false};
 
     std::function<void(RectDrawable*)> _addDefault;
 

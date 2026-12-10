@@ -148,10 +148,5 @@ void MapEventBus<TKey, TValue>::UnsubscribeAllKey(TKey key)
 template <typename TKey, typename TValue>
 void MapEventBus<TKey, TValue>::UnsubscribeAll()
 {
-    TEventMapConstIterator itMapEnd {_events.cend()};
-
-    for (TEventMapIterator itMap {_events.begin()}; itMap != itMapEnd; ++itMap)
-    {
-        UnsubscribeAllKey(itMap->first);
-    }
+    _events.clear();
 }
